@@ -1,111 +1,166 @@
-/* TikTok无人直播系统样式 */
+/* TikTok无人直播系统 - 复古未来主义美学设计 */
 
-/* 设计系统变量 */
+/* 设计系统变量 - 霓虹赛博朋克主题 */
 :root {
     /* 基础色彩 - HSL格式 */
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 225 20% 5%;
+    --foreground: 210 40% 98%;
     
-    /* 品牌色彩 */
-    --primary: 210 100% 50%;
-    --primary-foreground: 0 0% 100%;
-    --primary-glow: 210 100% 90%;
+    /* 霓虹品牌色彩 */
+    --primary: 180 100% 50%;
+    --primary-foreground: 225 20% 5%;
+    --primary-glow: 180 100% 70%;
+    --primary-neon: 180 100% 50%;
     
-    /* 功能色彩 */
-    --success: 142 76% 36%;
-    --warning: 45 100% 51%;
-    --error: 0 84% 60%;
-    --info: 199 89% 48%;
+    /* 辅助霓虹色彩 */
+    --secondary: 300 100% 50%;
+    --secondary-foreground: 225 20% 5%;
+    --secondary-glow: 300 100% 70%;
     
-    /* 中性色彩 */
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    /* 功能霓虹色彩 */
+    --success: 120 100% 50%;
+    --warning: 60 100% 50%;
+    --error: 0 100% 50%;
+    --info: 240 100% 60%;
     
-    /* 渐变和阴影 */
-    --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary-glow)));
-    --shadow-elegant: 0 10px 30px -10px hsl(var(--primary) / 0.3);
-    --shadow-card: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    /* 中性赛博色彩 */
+    --muted: 225 15% 15%;
+    --muted-foreground: 225 10% 60%;
+    --border: 225 15% 25%;
+    
+    /* 深度色彩 */
+    --deep-dark: 225 25% 3%;
+    --card: 225 18% 8%;
+    --popover: 225 20% 10%;
+    
+    /* 霓虹渐变和阴影 */
+    --gradient-primary: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)));
+    --gradient-neon: linear-gradient(45deg, hsl(var(--primary)), hsl(var(--warning)), hsl(var(--secondary)));
+    --shadow-neon: 0 0 20px hsl(var(--primary) / 0.5), 0 0 40px hsl(var(--primary) / 0.3);
+    --shadow-neon-success: 0 0 15px hsl(var(--success) / 0.6), 0 0 30px hsl(var(--success) / 0.4);
+    --shadow-neon-error: 0 0 15px hsl(var(--error) / 0.6), 0 0 30px hsl(var(--error) / 0.4);
+    --shadow-card: 0 8px 32px hsl(225 20% 5% / 0.5);
     
     /* 过渡动画 */
-    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-smooth: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    --transition-neon: all 0.3s ease;
     --transition-fast: all 0.15s ease;
+    
+    /* 几何图案 */
+    --pattern-grid: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%231a1a2e' fill-opacity='0.4'%3E%3Cpath d='M0 0h40v40H0z'/%3E%3Cpath d='M0 0h2v2H0zM4 0h2v2H4zM8 0h2v2H8zM12 0h2v2H12zM16 0h2v2H16zM20 0h2v2H20zM24 0h2v2H24zM28 0h2v2H28zM32 0h2v2H32zM36 0h2v2H36zM0 4h2v2H0zM4 4h2v2H4zM8 4h2v2H8zM12 4h2v2H12zM16 4h2v2H16zM20 4h2v2H20zM24 4h2v2H24zM28 4h2v2H28zM32 4h2v2H32zM36 4h2v2H36z' fill='%2300ffff' fill-opacity='0.1'/%3E%3C/g%3E%3C/svg%3E");
 }
 
-/* 暗色主题 */
-[data-theme="dark"] {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-}
-
-/* 全局样式 */
+/* 全局样式 - 赛博朋克基础 */
 * {
     box-sizing: border-box;
 }
 
 body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-    background-color: hsl(var(--background));
+    font-family: 'Orbitron', 'Rajdhani', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--deep-dark);
+    background-image: var(--pattern-grid);
     color: hsl(var(--foreground));
     line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
 }
 
-/* 自定义滚动条 */
+/* 添加科技感字体 */
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap');
+
+/* 自定义滚动条 - 赛博朋克风格 */
 ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 12px;
+    height: 12px;
 }
 
 ::-webkit-scrollbar-track {
-    background: hsl(var(--muted));
-    border-radius: 4px;
+    background: hsl(var(--deep-dark));
+    border-radius: 6px;
+    border: 1px solid hsl(var(--border));
 }
 
 ::-webkit-scrollbar-thumb {
-    background: hsl(var(--muted-foreground) / 0.5);
-    border-radius: 4px;
+    background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)));
+    border-radius: 6px;
+    border: 2px solid hsl(var(--deep-dark));
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: hsl(var(--muted-foreground) / 0.7);
+    background: linear-gradient(135deg, hsl(var(--primary-glow)), hsl(var(--secondary-glow)));
+    box-shadow: var(--shadow-neon);
 }
 
-/* 卡片样式增强 */
-.card {
+/* 主容器赛博朋克风格 */
+.container {
+    position: relative;
+    z-index: 1;
+}
+
+.container::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+        radial-gradient(circle at 20% 50%, hsl(var(--primary) / 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, hsl(var(--secondary) / 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 40% 80%, hsl(var(--warning) / 0.05) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: -1;
+}
+
+/* 标题栏 - 霓虹灯效果 */
+header {
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: 16px;
     box-shadow: var(--shadow-card);
-    transition: var(--transition-smooth);
-}
-
-.card:hover {
-    box-shadow: var(--shadow-elegant);
-    transform: translateY(-2px);
-}
-
-/* 按钮样式增强 */
-.btn {
-    transition: var(--transition-smooth);
-    font-weight: 500;
-}
-
-.btn:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px -2px rgb(0 0 0 / 0.2);
-}
-
-.btn:active {
-    transform: translateY(0);
-}
-
-/* 主要按钮渐变效果 */
-.btn-primary {
-    background: var(--gradient-primary);
-    border: none;
     position: relative;
     overflow: hidden;
 }
 
-.btn-primary::before {
+header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 2px;
+    background: var(--gradient-neon);
+    animation: scanline 3s linear infinite;
+}
+
+@keyframes scanline {
+    0% { left: -100%; }
+    100% { left: 100%; }
+}
+
+/* TikTok图标霓虹效果 */
+header .fa-tiktok {
+    filter: drop-shadow(0 0 10px hsl(var(--primary)));
+    animation: neonPulse 2s ease-in-out infinite alternate;
+}
+
+@keyframes neonPulse {
+    from { filter: drop-shadow(0 0 5px hsl(var(--primary))); }
+    to { filter: drop-shadow(0 0 20px hsl(var(--primary-glow))); }
+}
+
+/* 按钮赛博朋克风格 */
+.btn {
+    transition: var(--transition-neon);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border: 2px solid transparent;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn::before {
     content: '';
     position: absolute;
     top: 0;
@@ -113,86 +168,155 @@ body {
     width: 100%;
     height: 100%;
     background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-    transition: left 0.5s;
+    transition: left 0.6s;
 }
 
-.btn-primary:hover::before {
+.btn:hover::before {
     left: 100%;
 }
 
-/* 状态指示器动画 */
-.status-indicator {
-    animation: pulse 2s infinite;
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-neon);
 }
 
-@keyframes pulse {
-    0%, 100% {
-        opacity: 1;
-    }
-    50% {
-        opacity: 0.5;
-    }
+.btn:active {
+    transform: translateY(0);
 }
 
-/* 输入框样式增强 */
+/* 主要按钮 - 霓虹效果 */
+.btn-primary {
+    background: var(--gradient-primary);
+    border: none;
+    box-shadow: 0 4px 15px hsl(var(--primary) / 0.4);
+}
+
+.btn-primary:hover {
+    box-shadow: var(--shadow-neon);
+}
+
+/* 成功按钮 - 绿色霓虹 */
+.btn-success {
+    background: hsl(var(--success));
+    box-shadow: 0 4px 15px hsl(var(--success) / 0.4);
+}
+
+.btn-success:hover {
+    box-shadow: var(--shadow-neon-success);
+}
+
+/* 错误按钮 - 红色霓虹 */
+.btn-error {
+    background: hsl(var(--error));
+    box-shadow: 0 4px 15px hsl(var(--error) / 0.4);
+}
+
+.btn-error:hover {
+    box-shadow: var(--shadow-neon-error);
+}
+
+/* 警告按钮 - 黄色霓虹 */
+.btn-warning {
+    background: hsl(var(--warning));
+    color: hsl(var(--deep-dark));
+    box-shadow: 0 4px 15px hsl(var(--warning) / 0.4);
+}
+
+.btn-warning:hover {
+    box-shadow: 0 0 20px hsl(var(--warning) / 0.6), 0 0 40px hsl(var(--warning) / 0.4);
+}
+
+/* 信息按钮 - 蓝色霓虹 */
+.btn-info {
+    background: hsl(var(--info));
+    box-shadow: 0 4px 15px hsl(var(--info) / 0.4);
+}
+
+.btn-info:hover {
+    box-shadow: 0 0 20px hsl(var(--info) / 0.6), 0 0 40px hsl(var(--info) / 0.4);
+}
+
+/* 输入框赛博朋克风格 */
 .input, .textarea, .select {
-    transition: var(--transition-fast);
-    border-color: hsl(var(--muted-foreground) / 0.3);
+    transition: var(--transition-neon);
+    border: 2px solid hsl(var(--border));
+    background: hsl(var(--deep-dark));
+    color: hsl(var(--foreground));
+    border-radius: 8px;
 }
 
 .input:focus, .textarea:focus, .select:focus {
     border-color: hsl(var(--primary));
-    box-shadow: 0 0 0 3px hsl(var(--primary) / 0.1);
+    box-shadow: 0 0 0 3px hsl(var(--primary) / 0.2), var(--shadow-neon);
+    outline: none;
 }
 
-/* 日志容器样式 */
+/* 卡片赛博朋克风格 */
+.card, section {
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: 16px;
+    box-shadow: var(--shadow-card);
+    position: relative;
+    overflow: hidden;
+}
+
+.card::before, section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--gradient-neon);
+    opacity: 0.5;
+}
+
+.card:hover, section:hover {
+    box-shadow: var(--shadow-neon);
+    transform: translateY(-4px);
+}
+
+/* 状态指示器 - 霓虹脉冲 */
+.status-indicator {
+    animation: neonPulse 1.5s infinite;
+}
+
+/* 日志容器 - 终端风格 */
 #logContainer {
-    background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
-    border: 1px solid #333;
+    background: hsl(var(--deep-dark));
+    border: 2px solid hsl(var(--border));
+    border-radius: 12px;
     font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+    position: relative;
+    overflow: hidden;
+}
+
+#logContainer::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+        linear-gradient(180deg, transparent 0%, hsl(var(--primary) / 0.02) 50%, transparent 100%),
+        repeating-linear-gradient(0deg, transparent, transparent 2px, hsl(var(--primary) / 0.03) 2px, hsl(var(--primary) / 0.03) 4px);
+    pointer-events: none;
 }
 
 .log-entry {
-    padding: 2px 0;
+    padding: 4px 8px;
     border-left: 3px solid transparent;
-    padding-left: 8px;
     margin-bottom: 2px;
+    position: relative;
+    animation: typewriter 0.3s ease-out;
 }
 
-.log-entry.info {
-    border-left-color: hsl(var(--info));
-    color: #60a5fa;
-}
-
-.log-entry.success {
-    border-left-color: hsl(var(--success));
-    color: #34d399;
-}
-
-.log-entry.warning {
-    border-left-color: hsl(var(--warning));
-    color: #fbbf24;
-}
-
-.log-entry.error {
-    border-left-color: hsl(var(--error));
-    color: #f87171;
-}
-
-/* 弹幕样式 */
-.danmu-item {
-    background: hsl(var(--muted));
-    border-radius: 6px;
-    padding: 8px 12px;
-    margin-bottom: 8px;
-    border-left: 4px solid hsl(var(--primary));
-    animation: slideIn 0.3s ease-out;
-}
-
-@keyframes slideIn {
+@keyframes typewriter {
     from {
         opacity: 0;
-        transform: translateX(-20px);
+        transform: translateX(-10px);
     }
     to {
         opacity: 1;
@@ -200,131 +324,298 @@ body {
     }
 }
 
+.log-entry.info {
+    border-left-color: hsl(var(--info));
+    color: #60a5fa;
+    text-shadow: 0 0 5px hsl(var(--info) / 0.5);
+}
+
+.log-entry.success {
+    border-left-color: hsl(var(--success));
+    color: #34d399;
+    text-shadow: 0 0 5px hsl(var(--success) / 0.5);
+}
+
+.log-entry.warning {
+    border-left-color: hsl(var(--warning));
+    color: #fbbf24;
+    text-shadow: 0 0 5px hsl(var(--warning) / 0.5);
+}
+
+.log-entry.error {
+    border-left-color: hsl(var(--error));
+    color: #f87171;
+    text-shadow: 0 0 5px hsl(var(--error) / 0.5);
+}
+
+/* 弹幕样式 - 霓虹效果 */
+.danmu-item {
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-left: 4px solid hsl(var(--primary));
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 12px;
+    position: relative;
+    animation: neonSlideIn 0.5s ease-out;
+    box-shadow: 0 4px 15px hsl(var(--primary) / 0.2);
+}
+
+@keyframes neonSlideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-30px) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+}
+
 .danmu-user {
-    font-weight: 600;
+    font-weight: 700;
     color: hsl(var(--primary));
-    margin-right: 8px;
+    text-shadow: 0 0 10px hsl(var(--primary) / 0.8);
+    margin-right: 12px;
 }
 
 .danmu-content {
     color: hsl(var(--foreground));
+    text-shadow: 0 0 5px hsl(var(--foreground) / 0.3);
 }
 
 .danmu-time {
     font-size: 0.75rem;
     color: hsl(var(--muted-foreground));
     float: right;
+    text-shadow: 0 0 5px hsl(var(--muted-foreground) / 0.3);
 }
 
-/* 队列项目样式 */
+/* 队列项目样式 - 全息效果 */
 .queue-item {
-    background: white;
-    border: 1px solid hsl(var(--muted-foreground) / 0.2);
-    border-radius: 6px;
-    padding: 8px 12px;
-    margin-bottom: 6px;
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 8px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    transition: var(--transition-fast);
+    transition: var(--transition-neon);
+    position: relative;
+    overflow: hidden;
+}
+
+.queue-item::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, hsl(var(--primary) / 0.1), transparent);
+    transition: left 0.6s;
+}
+
+.queue-item:hover::before {
+    left: 100%;
 }
 
 .queue-item:hover {
-    border-color: hsl(var(--primary) / 0.5);
-    box-shadow: 0 2px 8px -2px hsl(var(--primary) / 0.2);
+    border-color: hsl(var(--primary));
+    box-shadow: 0 8px 25px hsl(var(--primary) / 0.3);
+    transform: translateX(4px);
 }
 
 .queue-item.playing {
     border-color: hsl(var(--success));
-    background: hsl(var(--success) / 0.05);
+    background: linear-gradient(135deg, hsl(var(--success) / 0.1), hsl(var(--card)));
+    box-shadow: var(--shadow-neon-success);
+    animation: playingPulse 2s infinite;
+}
+
+@keyframes playingPulse {
+    0%, 100% {
+        box-shadow: var(--shadow-neon-success);
+    }
+    50% {
+        box-shadow: 0 0 30px hsl(var(--success) / 0.8), 0 0 60px hsl(var(--success) / 0.4);
+    }
 }
 
 .queue-item-name {
-    font-weight: 500;
+    font-weight: 600;
     color: hsl(var(--foreground));
+    text-shadow: 0 0 5px hsl(var(--foreground) / 0.3);
 }
 
 .queue-item-type {
     font-size: 0.75rem;
-    padding: 2px 6px;
-    border-radius: 4px;
-    background: hsl(var(--muted));
-    color: hsl(var(--muted-foreground));
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+    text-shadow: 0 0 5px hsl(var(--primary-foreground) / 0.5);
 }
 
-/* 模态框样式增强 */
+/* 模态框 - 全息投影风格 */
 .modal-box {
-    background: hsl(var(--background));
-    border: 1px solid hsl(var(--muted-foreground) / 0.2);
-    box-shadow: var(--shadow-elegant);
+    background: hsl(var(--card));
+    border: 2px solid hsl(var(--primary));
+    border-radius: 20px;
+    box-shadow: var(--shadow-neon);
+    position: relative;
+    overflow: hidden;
 }
 
-/* 表格样式增强 */
+.modal-box::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+        linear-gradient(45deg, transparent 30%, hsl(var(--primary) / 0.1) 50%, transparent 70%),
+        radial-gradient(circle at center, hsl(var(--primary) / 0.05) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+/* 表格 - 数据流风格 */
 .table {
-    border-radius: 8px;
+    border-radius: 12px;
     overflow: hidden;
     box-shadow: var(--shadow-card);
+    border: 1px solid hsl(var(--border));
 }
 
 .table th {
-    background: hsl(var(--muted));
-    color: hsl(var(--foreground));
-    font-weight: 600;
-    text-transform: none;
-    letter-spacing: normal;
+    background: linear-gradient(135deg, hsl(var(--muted)), hsl(var(--deep-dark)));
+    color: hsl(var(--primary));
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 2px solid hsl(var(--primary));
+    text-shadow: 0 0 5px hsl(var(--primary) / 0.5);
+}
+
+.table tr {
+    transition: var(--transition-fast);
 }
 
 .table tr:hover {
-    background: hsl(var(--muted) / 0.5);
+    background: hsl(var(--primary) / 0.05);
+    box-shadow: inset 0 0 20px hsl(var(--primary) / 0.1);
 }
 
-/* 状态标签 */
+/* 状态标签 - 霓虹指示器 */
 .status-badge {
     display: inline-flex;
     align-items: center;
-    padding: 4px 8px;
-    border-radius: 12px;
+    padding: 6px 12px;
+    border-radius: 20px;
     font-size: 0.75rem;
-    font-weight: 500;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border: 1px solid;
+    position: relative;
+    overflow: hidden;
 }
 
 .status-badge.connected {
     background: hsl(var(--success) / 0.1);
     color: hsl(var(--success));
-    border: 1px solid hsl(var(--success) / 0.3);
+    border-color: hsl(var(--success));
+    box-shadow: 0 0 10px hsl(var(--success) / 0.3);
+    text-shadow: 0 0 5px hsl(var(--success) / 0.5);
 }
 
 .status-badge.disconnected {
     background: hsl(var(--error) / 0.1);
     color: hsl(var(--error));
-    border: 1px solid hsl(var(--error) / 0.3);
+    border-color: hsl(var(--error));
+    box-shadow: 0 0 10px hsl(var(--error) / 0.3);
+    text-shadow: 0 0 5px hsl(var(--error) / 0.5);
 }
 
 .status-badge.streaming {
     background: hsl(var(--warning) / 0.1);
     color: hsl(var(--warning));
-    border: 1px solid hsl(var(--warning) / 0.3);
-    animation: pulse 1.5s infinite;
+    border-color: hsl(var(--warning));
+    box-shadow: 0 0 15px hsl(var(--warning) / 0.5);
+    text-shadow: 0 0 5px hsl(var(--warning) / 0.5);
+    animation: streamingPulse 1s infinite;
 }
 
-/* 加载动画 */
-.loading-spinner {
-    display: inline-block;
-    width: 16px;
-    height: 16px;
-    border: 2px solid hsl(var(--muted-foreground) / 0.3);
-    border-radius: 50%;
-    border-top-color: hsl(var(--primary));
-    animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-    to {
-        transform: rotate(360deg);
+@keyframes streamingPulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.7;
     }
 }
 
-/* 响应式优化 */
+/* 加载动画 - 霓虹旋转 */
+.loading-spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 2px solid hsl(var(--border));
+    border-radius: 50%;
+    border-top-color: hsl(var(--primary));
+    border-right-color: hsl(var(--secondary));
+    animation: neonSpin 0.8s linear infinite;
+}
+
+@keyframes neonSpin {
+    to {
+        transform: rotate(360deg);
+        filter: hue-rotate(360deg);
+    }
+}
+
+/* 进度条 - 能量流动 */
+.progress-custom {
+    height: 12px;
+    border-radius: 6px;
+    background: hsl(var(--deep-dark));
+    border: 1px solid hsl(var(--border));
+    overflow: hidden;
+    position: relative;
+}
+
+.progress-bar {
+    height: 100%;
+    background: var(--gradient-neon);
+    border-radius: 6px;
+    transition: width 0.5s ease;
+    position: relative;
+    box-shadow: inset 0 0 10px hsl(var(--primary) / 0.5);
+}
+
+.progress-bar::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, transparent, hsl(var(--primary-glow)), transparent);
+    animation: energyFlow 2s infinite;
+}
+
+@keyframes energyFlow {
+    0% {
+        transform: translateX(-100%);
+    }
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+/* 响应式赛博朋克优化 */
 @media (max-width: 768px) {
     .container {
         padding: 1rem;
@@ -337,34 +628,40 @@ body {
     .modal-box {
         margin: 1rem;
         max-width: calc(100% - 2rem);
+        border-radius: 16px;
+    }
+    
+    .btn {
+        font-size: 0.875rem;
+        padding: 0.75rem 1rem;
     }
 }
 
-/* 主题切换按钮 */
+/* 主题切换 - 赛博朋克开关 */
 .theme-toggle {
     position: fixed;
     top: 1rem;
     right: 1rem;
     z-index: 1000;
-    background: hsl(var(--background));
-    border: 1px solid hsl(var(--muted-foreground) / 0.2);
+    background: hsl(var(--card));
+    border: 2px solid hsl(var(--primary));
     border-radius: 50%;
-    width: 48px;
-    height: 48px;
+    width: 56px;
+    height: 56px;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: var(--transition-smooth);
-    box-shadow: var(--shadow-card);
+    transition: var(--transition-neon);
+    box-shadow: var(--shadow-neon);
 }
 
 .theme-toggle:hover {
-    transform: scale(1.1);
-    box-shadow: var(--shadow-elegant);
+    transform: scale(1.1) rotate(180deg);
+    box-shadow: 0 0 30px hsl(var(--primary) / 0.8), 0 0 60px hsl(var(--primary) / 0.4);
 }
 
-/* 自定义文件输入样式 */
+/* 自定义文件输入 - 全息按钮 */
 .file-input-custom {
     position: relative;
     overflow: hidden;
@@ -380,51 +677,120 @@ body {
 .file-input-label {
     display: inline-flex;
     align-items: center;
-    padding: 8px 16px;
-    background: hsl(var(--primary));
+    padding: 12px 24px;
+    background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)));
     color: hsl(var(--primary-foreground));
-    border-radius: 6px;
-    font-weight: 500;
-    transition: var(--transition-smooth);
+    border-radius: 8px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: var(--transition-neon);
+    box-shadow: 0 4px 15px hsl(var(--primary) / 0.4);
 }
 
 .file-input-label:hover {
-    background: hsl(var(--primary) / 0.9);
-    transform: translateY(-1px);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-neon);
 }
 
-/* 进度条样式 */
-.progress-custom {
-    height: 8px;
-    border-radius: 4px;
-    background: hsl(var(--muted));
-    overflow: hidden;
+/* 全息文字效果 */
+.hologram-text {
+    background: var(--gradient-neon);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: 0 0 20px hsl(var(--primary) / 0.5);
+    font-weight: 900;
+    letter-spacing: 2px;
 }
 
-.progress-bar {
-    height: 100%;
-    background: var(--gradient-primary);
-    border-radius: 4px;
-    transition: width 0.3s ease;
+/* 霓虹边框效果 */
+.neon-border {
+    border: 2px solid hsl(var(--primary));
+    border-radius: 12px;
+    box-shadow: 
+        0 0 10px hsl(var(--primary) / 0.5),
+        inset 0 0 10px hsl(var(--primary) / 0.2);
     position: relative;
 }
 
-.progress-bar::after {
+.neon-border::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: var(--gradient-neon);
+    border-radius: 12px;
+    z-index: -1;
+    opacity: 0.7;
+    animation: borderGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes borderGlow {
+    from {
+        opacity: 0.5;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* 数据流动画 */
+.data-stream {
+    position: relative;
+    overflow: hidden;
+}
+
+.data-stream::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, hsl(var(--primary) / 0.3), transparent);
+    animation: dataFlow 3s linear infinite;
+}
+
+@keyframes dataFlow {
+    0% {
+        left: -100%;
+    }
+    100% {
+        left: 100%;
+    }
+}
+
+/* 全息卡片效果 */
+.hologram-card {
+    background: 
+        linear-gradient(135deg, hsl(var(--card) / 0.9), hsl(var(--card) / 0.7)),
+        radial-gradient(circle at 30% 70%, hsl(var(--primary) / 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 70% 30%, hsl(var(--secondary) / 0.1) 0%, transparent 50%);
+    border: 1px solid hsl(var(--border));
+    backdrop-filter: blur(10px);
+    position: relative;
+}
+
+.hologram-card::before {
     content: '';
     position: absolute;
     top: 0;
     left: 0;
     right: 0;
     bottom: 0;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
-    animation: shimmer 2s infinite;
+    background: linear-gradient(45deg, transparent 30%, hsl(var(--primary) / 0.1) 50%, transparent 70%);
+    animation: hologramShimmer 4s ease-in-out infinite;
+    pointer-events: none;
 }
 
-@keyframes shimmer {
-    0% {
-        transform: translateX(-100%);
+@keyframes hologramShimmer {
+    0%, 100% {
+        opacity: 0;
     }
-    100% {
-        transform: translateX(100%);
+    50% {
+        opacity: 1;
     }
 }
