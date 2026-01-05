@@ -1,43 +1,42 @@
 #!/bin/bash
-# TikTok无人直播系统 - 停止脚本
 
-echo "🛑 停止TikTok无人直播系统..."
+# TikTok无人直播系统 - 停止脚本
+# 停止所有相关服务
+
+echo "🛑 正在停止 TikTok 无人直播系统..."
 
 # 停止后端服务
-if [ -f logs/backend.pid ]; then
-    BACKEND_PID=$(cat logs/backend.pid)
+if [ -f "backend.pid" ]; then
+    BACKEND_PID=$(cat backend.pid)
     if kill -0 $BACKEND_PID 2>/dev/null; then
-        echo "🛑 停止后端API服务 (PID: $BACKEND_PID)..."
+        echo "📡 停止后端服务 (PID: $BACKEND_PID)"
         kill $BACKEND_PID
-        rm -f logs/backend.pid
-        echo "✅ 后端API服务已停止"
-    else
-        echo "⚠️  后端服务未运行"
-        rm -f logs/backend.pid
+        sleep 2
+        # 强制终止如果还在运行
+        if kill -0 $BACKEND_PID 2>/dev/null; then
+            kill -9 $BACKEND_PID
+        fi
     fi
-else
-    echo "⚠️  后端服务PID文件不存在"
+    rm -f backend.pid
 fi
 
 # 停止前端服务
-if [ -f logs/frontend.pid ]; then
-    FRONTEND_PID=$(cat logs/frontend.pid)
+if [ -f "frontend.pid" ]; then
+    FRONTEND_PID=$(cat frontend.pid)
     if kill -0 $FRONTEND_PID 2>/dev/null; then
-        echo "🛑 停止前端服务 (PID: $FRONTEND_PID)..."
+        echo "🎨 停止前端服务 (PID: $FRONTEND_PID)"
         kill $FRONTEND_PID
-        rm -f logs/frontend.pid
-        echo "✅ 前端服务已停止"
-    else
-        echo "⚠️  前端服务未运行"
-        rm -f logs/frontend.pid
+        sleep 2
+        # 强制终止如果还在运行
+        if kill -0 $FRONTEND_PID 2>/dev/null; then
+            kill -9 $FRONTEND_PID
+        fi
     fi
-else
-    echo "⚠️  前端服务PID文件不存在"
+    rm -f frontend.pid
 fi
 
-# 清理临时文件
-echo "🧹 清理临时文件..."
-rm -f logs/*.pid
+# 清理日志文件
+echo "🧹 清理日志文件..."
+rm -f backend.log frontend.log
 
-echo ""
-echo "✅ TikTok无人直播系统已完全停止"
+echo "✅ TikTok 无人直播系统已停止"

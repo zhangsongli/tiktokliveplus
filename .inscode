@@ -1,4 +1,4 @@
-run = "mobile-test.html"
-is_html = true
-is_resident = false
+run = "./run.sh"
 is_gui = false
+is_resident = true
+is_html = false

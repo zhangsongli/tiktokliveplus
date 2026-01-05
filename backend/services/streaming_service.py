@@ -38,7 +38,15 @@ class StreamingService:
         self.stream_thread.daemon = True
         self.stream_thread.start()
         
-        log_action(None, 'streaming', 'service_started', '推流服务已启动')
+        # 延迟记录日志，确保应用上下文可用
+        def delayed_log():
+            time.sleep(1)
+            try:
+                log_action(None, 'streaming', 'service_started', '推流服务已启动')
+            except:
+                pass  # 如果日志记录失败，忽略错误
+                
+        threading.Thread(target=delayed_log, daemon=True).start()
         
     def stop(self):
         """停止推流服务"""
@@ -53,7 +61,15 @@ class StreamingService:
         if self.stream_thread:
             self.stream_thread.join(timeout=5)
             
-        log_action(None, 'streaming', 'service_stopped', '推流服务已停止')
+        # 延迟记录日志，确保应用上下文可用
+        def delayed_log():
+            time.sleep(1)
+            try:
+                log_action(None, 'streaming', 'service_stopped', '推流服务已停止')
+            except:
+                pass  # 如果日志记录失败，忽略错误
+                
+        threading.Thread(target=delayed_log, daemon=True).start()
         
     def add_to_queue(self, media_file_id, user_id, stream_key, server_url):
         """添加媒体文件到推流队列"""
@@ -74,19 +90,38 @@ class StreamingService:
             
             self.stream_queue.append(stream_data)
             
-            log_action(user_id, 'streaming', 'queue_added', f'添加文件到队列: {media_file.filename}')
+            # 延迟记录日志，确保应用上下文可用
+            def delayed_log():
+                try:
+                    log_action(user_id, 'streaming', 'queue_added', f'添加文件到队列: {media_file.filename}')
+                except:
+                    pass
+                    
+            threading.Thread(target=delayed_log, daemon=True).start()
             return True, '已添加到推流队列'
             
         except Exception as e:
-            log_action(user_id, 'streaming', 'queue_error', f'添加队列失败: {str(e)}', 'error')
+            def delayed_error_log():
+                try:
+                    log_action(user_id, 'streaming', 'queue_error', f'添加队列失败: {str(e)}', 'error')
+                except:
+                    pass
+                    
+            threading.Thread(target=delayed_error_log, daemon=True).start()
             return False, '添加队列失败'
             
     def remove_from_queue(self, index):
         """从队列中移除"""
         if 0 <= index < len(self.stream_queue):
             removed_item = self.stream_queue.pop(index)
-            log_action(removed_item['user_id'], 'streaming', 'queue_removed', 
-                      f'从队列移除: {removed_item["media_file"].filename}')
+            def delayed_log():
+                try:
+                    log_action(removed_item['user_id'], 'streaming', 'queue_removed', 
+                              f'从队列移除: {removed_item["media_file"].filename}')
+                except:
+                    pass
+                    
+            threading.Thread(target=delayed_log, daemon=True).start()
             return True
         return False
         
@@ -134,7 +169,13 @@ class StreamingService:
                 self._start_streaming()
                 
             except Exception as e:
-                log_action(None, 'streaming', 'stream_error', f'推流循环异常: {str(e)}', 'error')
+                def delayed_error_log():
+                    try:
+                        log_action(None, 'streaming', 'stream_error', f'推流循环异常: {str(e)}', 'error')
+                    except:
+                        pass
+                        
+                threading.Thread(target=delayed_error_log, daemon=True).start()
                 time.sleep(5)
                 
     def _start_streaming(self):
@@ -160,7 +201,13 @@ class StreamingService:
             stream_data['live_session_id'] = live_session.id
             stream_data['start_time'] = datetime.now()
             
-            log_action(user_id, 'streaming', 'stream_started', f'开始推流: {media_file.filename}')
+            def delayed_log():
+                try:
+                    log_action(user_id, 'streaming', 'stream_started', f'开始推流: {media_file.filename}')
+                except:
+                    pass
+                    
+            threading.Thread(target=delayed_log, daemon=True).start()
             
             # 构建FFmpeg命令
             ffmpeg_cmd = self._build_ffmpeg_command(
@@ -181,7 +228,13 @@ class StreamingService:
             self._monitor_streaming(live_session)
             
         except Exception as e:
-            log_action(user_id, 'streaming', 'stream_start_error', f'推流启动失败: {str(e)}', 'error')
+            def delayed_error_log():
+                try:
+                    log_action(user_id, 'streaming', 'stream_start_error', f'推流启动失败: {str(e)}', 'error')
+                except:
+                    pass
+                    
+            threading.Thread(target=delayed_error_log, daemon=True).start()
             self._stop_current_stream()
             
     def _build_ffmpeg_command(self, input_file, server_url, stream_key):
@@ -230,7 +283,13 @@ class StreamingService:
             self._handle_stream_end(live_stream)
             
         except Exception as e:
-            log_action(live_stream.user_id, 'streaming', 'monitor_error', f'监控异常: {str(e)}', 'error')
+            def delayed_error_log():
+                try:
+                    log_action(live_stream.user_id, 'streaming', 'monitor_error', f'监控异常: {str(e)}', 'error')
+                except:
+                    pass
+                    
+            threading.Thread(target=delayed_error_log, daemon=True).start()
             
     def _check_smart_switch(self):
         """检查智能切换条件"""
@@ -253,11 +312,23 @@ class StreamingService:
             live_stream.duration = int(duration)
             db.session.commit()
             
-            log_action(live_stream.user_id, 'streaming', 'stream_ended', 
-                      f'推流结束: {live_stream.media_file.filename} (时长: {int(duration)}秒)')
+            def delayed_log():
+                try:
+                    log_action(live_stream.user_id, 'streaming', 'stream_ended', 
+                              f'推流结束: {live_stream.media_file.filename} (时长: {int(duration)}秒)')
+                except:
+                    pass
+                    
+            threading.Thread(target=delayed_log, daemon=True).start()
                       
         except Exception as e:
-            log_action(live_stream.user_id, 'streaming', 'stream_end_error', f'推流结束处理失败: {str(e)}', 'error')
+            def delayed_error_log():
+                try:
+                    log_action(live_stream.user_id, 'streaming', 'stream_end_error', f'推流结束处理失败: {str(e)}', 'error')
+                except:
+                    pass
+                    
+            threading.Thread(target=delayed_error_log, daemon=True).start()
             
     def _stop_current_stream(self):
         """停止当前推流"""
