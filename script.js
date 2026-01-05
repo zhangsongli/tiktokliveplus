@@ -1,792 +1,344 @@
-/**
- * TikTok无人直播系统 - 赛博朋克风格主控程序
- * Cyber Streaming System - Main Controller
- * 功能：全息登录管理、推流控制、文件管理、弹幕监听、队列系统
- */
-
-class TikTokLiveSystem {
+// TikTok直播助手 - 简洁版本
+class TikTokLiveHelper {
     constructor() {
-        // 系统状态 - 赛博朋克风格
         this.isLoggedIn = false;
         this.isStreaming = false;
-        this.isDanmuListening = false;
         this.currentStreamKey = '';
-        this.tiktokCookie = '';
-        
-        // 文件管理
-        this.videoFiles = [];
-        this.audioFiles = [];
-        this.productBindings = new Map(); // 商品绑定关系
-        
-        // 队列系统
-        this.autoQueue = []; // 自动推送队列
-        this.userQueue = []; // 用户点播队列
-        this.currentPlaying = null;
-        this.isPlayingUserRequest = false;
-        
-        // 弹幕监听
-        this.danmuMessages = [];
-        this.productKeywords = new Map(); // 商品关键词映射
-        
-        // 初始化
+        this.logs = [];
         this.init();
     }
 
-    /**
-     * 系统初始化 - 全息启动序列
-     */
     init() {
-        this.log('赛博直播系统初始化...', 'info');
-        this.log('建立安全神经连接...', 'info');
         this.bindEvents();
-        this.loadConfig();
-        this.updateUI();
-        this.log('全息界面已上线', 'success');
-        this.log('系统准备就绪', 'success');
+        this.addLog('系统', 'TikTok直播助手初始化完成', 'success');
     }
 
-    /**
-     * 事件绑定 - 赛博朋克交互
-     */
     bindEvents() {
-        // 登录相关
-        document.getElementById('loginBtn').addEventListener('click', () => this.showLoginModal());
-        
-        // 推流码获取
+        // TikTok登录相关
+        document.getElementById('tiktokLoginBtn').addEventListener('click', () => this.redirectToTikTokLogin());
         document.getElementById('getStreamKeyBtn').addEventListener('click', () => this.getStreamKey());
-        
-        // 文件目录选择
-        document.getElementById('selectVideoDirBtn').addEventListener('click', () => this.selectDirectory('video'));
-        document.getElementById('selectAudioDirBtn').addEventListener('click', () => this.selectDirectory('audio'));
-        
-        // 商品管理
-        document.getElementById('manageProductsBtn').addEventListener('click', () => this.showProductModal());
-        document.getElementById('addProductBtn').addEventListener('click', () => this.addProduct());
-        
+        document.getElementById('openLivePageBtn').addEventListener('click', () => this.openLivePage());
+
         // 推流控制
         document.getElementById('startStreamBtn').addEventListener('click', () => this.startStreaming());
         document.getElementById('stopStreamBtn').addEventListener('click', () => this.stopStreaming());
-        
-        // 弹幕监听
-        document.getElementById('toggleDanmuBtn').addEventListener('click', () => this.toggleDanmuListening());
-        
+
+        // 文件管理
+        document.getElementById('selectVideoDirBtn').addEventListener('click', () => this.selectDirectory('video'));
+        document.getElementById('selectAudioDirBtn').addEventListener('click', () => this.selectDirectory('audio'));
+
         // 日志管理
         document.getElementById('clearLogBtn').addEventListener('click', () => this.clearLogs());
         document.getElementById('exportLogBtn').addEventListener('click', () => this.exportLogs());
+    }
+
+    // 跳转到TikTok登录页面
+    redirectToTikTokLogin() {
+        this.addLog('登录', '正在跳转到TikTok登录页面...', 'info');
         
-        // 快捷操作按钮 - 赛博朋克风格
-        document.querySelectorAll('.btn').forEach(btn => {
-            if (btn.textContent.includes('LOGIN')) {
-                btn.addEventListener('click', () => this.showLoginModal());
-            } else if (btn.textContent.includes('GET KEY')) {
-                btn.addEventListener('click', () => this.getStreamKey());
-            } else if (btn.textContent.includes('START STREAM')) {
-                btn.addEventListener('click', () => this.startStreaming());
-            } else if (btn.textContent.includes('STOP STREAM')) {
-                btn.addEventListener('click', () => this.stopStreaming());
-            } else if (btn.textContent.includes('CHAT')) {
-                btn.addEventListener('click', () => this.toggleDanmuListening());
-            } else if (btn.textContent.includes('FILES')) {
-                btn.addEventListener('click', () => this.showProductModal());
+        // 在新标签页打开TikTok登录页面
+        const loginUrl = 'https://www.tiktok.com/login';
+        window.open(loginUrl, '_blank');
+        
+        this.addLog('登录', '已跳转到TikTok登录页面，请完成登录', 'success');
+        this.addLog('登录', '登录完成后，请复制Cookie并粘贴到弹出的输入框中', 'warning');
+        
+        // 提示用户输入Cookie
+        setTimeout(() => {
+            const cookieData = prompt('请在TikTok登录完成后，复制浏览器中的Cookie并粘贴到这里：\n\n获取Cookie方法：\n1. 在TikTok页面按F12打开开发者工具\n2. 切换到Application/Storage标签\n3. 找到Cookies部分，复制所有cookie数据\n4. 粘贴到下方输入框中');
+            
+            if (cookieData && cookieData.trim()) {
+                this.handleCookieInput(cookieData.trim());
+            } else {
+                this.addLog('登录', '用户取消了Cookie输入', 'warning');
             }
-        });
-    }
-
-    /**
-     * 显示登录模态框 - 全息登录界面
-     */
-    showLoginModal() {
-        const modal = document.getElementById('loginModal');
-        modal.showModal();
-        this.generateQRCode();
-        this.log('全息登录界面已激活', 'info');
-    }
-
-    /**
-     * 生成登录二维码 - 量子加密
-     */
-    generateQRCode() {
-        const qrContainer = document.getElementById('qrCode');
-        // 模拟量子加密二维码生成
-        qrContainer.innerHTML = `
-            <div class="w-48 h-48 bg-gradient-to-br from-cyan-900 to-purple-900 border-2 border-cyan-400 rounded-lg flex items-center justify-center neon-border">
-                <div class="text-center">
-                    <i class="fas fa-qrcode text-6xl text-cyan-400 mb-2 hologram-text"></i>
-                    <p class="text-cyan-300 text-sm font-mono">QUANTUM ENCRYPTED</p>
-                </div>
-            </div>
-        `;
-        this.log('量子二维码已生成', 'success');
-    }
-
-    /**
-     * 获取推流码 - 加密传输
-     */
-    async getStreamKey() {
-        const deviceId = document.getElementById('deviceId').value.trim();
-        
-        if (!deviceId) {
-            this.log('生成推流码需要设备ID', 'error');
-            return;
-        }
-
-        this.log('正在生成加密推流码...', 'info');
-        
-        try {
-            // 模拟API调用
-            await this.simulateAPICall();
-            
-            // 生成模拟推流码
-            const streamKey = `live_${deviceId}_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-            this.currentStreamKey = streamKey;
-            
-            document.getElementById('streamKey').value = streamKey;
-            this.log('推流码生成成功', 'success');
-            this.log('加密方式: AES-256-GCM', 'info');
-            
-        } catch (error) {
-            this.log('推流码生成失败', 'error');
-            this.log(`错误: ${error.message}`, 'error');
-        }
-    }
-
-    /**
-     * 选择目录 - 全息文件浏览器
-     */
-    async selectDirectory(type) {
-        this.log(`正在初始化${type === 'video' ? '视频' : '音频'}目录扫描器...`, 'info');
-        
-        try {
-            // 模拟目录选择
-            const mockDirectory = `/cyber/media/${type}s/`;
-            
-            if (type === 'video') {
-                document.getElementById('videoDir').value = mockDirectory;
-                this.videoFiles = this.scanMediaFiles(mockDirectory, 'video');
-                this.log(`视频目录已映射: 检测到${this.videoFiles.length}个文件`, 'success');
-            } else if (type === 'audio') {
-                document.getElementById('audioDir').value = mockDirectory;
-                this.audioFiles = this.scanMediaFiles(mockDirectory, 'audio');
-                this.log(`音频目录已映射: 检测到${this.audioFiles.length}个文件`, 'success');
-            }
-            
-        } catch (error) {
-            this.log(`DIRECTORY SCAN FAILED: ${error.message}`, 'error');
-        }
-    }
-
-    /**
-     * 扫描媒体文件 - 全息扫描
-     */
-    scanMediaFiles(directory, type) {
-        // 模拟文件扫描
-        const extensions = type === 'video' ? ['.mp4', '.avi', '.mov'] : ['.mp3', '.wav', '.aac'];
-        const mockFiles = [];
-        
-        for (let i = 1; i <= 5; i++) {
-            mockFiles.push({
-                name: `${type}_file_${i}${extensions[i % extensions.length]}`,
-                path: `${directory}${type}_file_${i}${extensions[i % extensions.length]}`,
-                size: Math.floor(Math.random() * 100000000),
-                duration: Math.floor(Math.random() * 300) + 60
-            });
-        }
-        
-        return mockFiles;
-    }
-
-    /**
-     * 显示商品管理模态框
-     */
-    showProductModal() {
-        const modal = document.getElementById('productModal');
-        modal.showModal();
-        this.renderProductTable();
-        this.log('商品管理界面已激活', 'info');
-    }
-
-    /**
-     * 渲染商品表格 - 全息数据表
-     */
-    renderProductTable() {
-        const tbody = document.getElementById('productTableBody');
-        
-        if (this.productBindings.size === 0) {
-            tbody.innerHTML = '<tr><td colspan="5" class="text-center text-cyan-300">暂无商品数据</td></tr>';
-            return;
-        }
-
-        let html = '';
-        this.productBindings.forEach((binding, productId) => {
-            html += `
-                <tr class="hover:bg-cyan-900/30">
-                    <td class="font-mono text-cyan-300">${productId}</td>
-                    <td class="text-cyan-200">${binding.name}</td>
-                    <td class="text-green-300">${binding.video || 'NONE'}</td>
-                    <td class="text-purple-300">${binding.audio || 'NONE'}</td>
-                    <td>
-                        <button class="btn btn-sm btn-error gap-1" onclick="tiktokSystem.removeProduct('${productId}')">
-                            <i class="fas fa-trash"></i>
-                            删除
-                        </button>
-                    </td>
-                </tr>
-            `;
-        });
-        
-        tbody.innerHTML = html;
-    }
-
-    /**
-     * 添加商品 - 全息商品绑定
-     */
-    addProduct() {
-        const productId = `PROD_${Date.now()}`;
-        const productName = prompt('请输入商品名称:');
-        
-        if (!productName) return;
-        
-        this.productBindings.set(productId, {
-            name: productName,
-            video: null,
-            audio: null,
-            keywords: []
-        });
-        
-        this.updateProductCount();
-        this.renderProductTable();
-        this.log(`商品已添加: ${productName}`, 'success');
-    }
-
-    /**
-     * 删除商品
-     */
-    removeProduct(productId) {
-        if (confirm('DELETE THIS PRODUCT BINDING?')) {
-            this.productBindings.delete(productId);
-            this.updateProductCount();
-            this.renderProductTable();
-            this.log(`商品已删除: ${productId}`, 'warning');
-        }
-    }
-
-    /**
-     * 开始推流 - 全息推流启动
-     */
-    async startStreaming() {
-        if (!this.isLoggedIn) {
-            this.log('推流前需要先登录', 'error');
-            return;
-        }
-        
-        if (!this.currentStreamKey) {
-            this.log('需要推流码', 'error');
-            return;
-        }
-
-        if (this.videoFiles.length === 0) {
-            this.log('没有可用的视频文件用于推流', 'error');
-            return;
-        }
-
-        this.log('正在初始化推流协议...', 'info');
-        this.log('正在连接到TikTok直播服务器...', 'info');
-        
-        try {
-            // 模拟推流启动
-            await this.simulateAPICall(2000);
-            
-            this.isStreaming = true;
-            this.updateStreamingUI();
-            
-            // 开始播放队列
-            this.startQueuePlayback();
-            
-            this.log('推流连接已建立', 'success');
-            this.log('全息广播已激活', 'success');
-            
-        } catch (error) {
-            this.log('推流初始化失败', 'error');
-            this.log(`错误: ${error.message}`, 'error');
-        }
-    }
-
-    /**
-     * 停止推流 - 安全断开
-     */
-    async stopStreaming() {
-        this.log('正在终止推流连接...', 'warning');
-        
-        try {
-            // 模拟推流停止
-            await this.simulateAPICall(1000);
-            
-            this.isStreaming = false;
-            this.updateStreamingUI();
-            
-            // 停止播放
-            this.stopCurrentPlayback();
-            
-            this.log('推流连接已终止', 'warning');
-            this.log('广播已离线', 'info');
-            
-        } catch (error) {
-            this.log('推流终止失败', 'error');
-        }
-    }
-
-    /**
-     * 切换弹幕监听 - 神经网络激活
-     */
-    toggleDanmuListening() {
-        const btn = document.getElementById('toggleDanmuBtn');
-        
-        if (!this.isStreaming) {
-            this.log('聊天监听需要正在推流', 'error');
-            return;
-        }
-        
-        this.isDanmuListening = !this.isDanmuListening;
-        
-        if (this.isDanmuListening) {
-            btn.innerHTML = '<i class="fas fa-ear-deaf"></i> 停止监听';
-            btn.classList.remove('btn-outline');
-            btn.classList.add('btn-success');
-            this.startDanmuListening();
-            this.log('神经聊天监听已激活', 'success');
-        } else {
-            btn.innerHTML = '<i class="fas fa-ear-listen"></i> 开始监听';
-            btn.classList.remove('btn-success');
-            btn.classList.add('btn-outline');
-            this.stopDanmuListening();
-            this.log('聊天监听已停用', 'warning');
-        }
-    }
-
-    /**
-     * 开始弹幕监听 - 实时数据流
-     */
-    startDanmuListening() {
-        const container = document.getElementById('danmuContainer');
-        container.innerHTML = '<p class="text-cyan-300 text-center mt-24 opacity-60">正在监听关键词...</p>';
-        
-        // 模拟弹幕接收
-        this.danmuInterval = setInterval(() => {
-            this.simulateDanmuMessage();
         }, 3000);
     }
 
-    /**
-     * 停止弹幕监听
-     */
-    stopDanmuListening() {
-        if (this.danmuInterval) {
-            clearInterval(this.danmuInterval);
-            this.danmuInterval = null;
-        }
-    }
-
-    /**
-     * 模拟弹幕消息 - 全息聊天
-     */
-    simulateDanmuMessage() {
-        const users = ['赛博用户', '霓虹粉丝', '全息观众', '直播之星', '科技达人'];
-        const messages = [
-            '直播很棒!', '产品不错!', '多少钱?', '哪里买?', '推荐这个!',
-            '质量很好!', '发货快吗?', '有折扣吗?', '很喜欢!', '需要一个!'
-        ];
+    // 获取推流码 - 跳转到用户直播页面
+    getStreamKey() {
+        const username = document.getElementById('tiktokUsername').value.trim();
+        const deviceId = document.getElementById('deviceId').value.trim();
         
-        const user = users[Math.floor(Math.random() * users.length)];
-        const message = messages[Math.floor(Math.random() * messages.length)];
-        const timestamp = new Date().toLocaleTimeString();
-        
-        this.addDanmuMessage(user, message, timestamp);
-        
-        // 检查关键词触发
-        this.checkKeywords(message);
-    }
-
-    /**
-     * 添加弹幕消息 - 全息聊天显示
-     */
-    addDanmuMessage(user, content, time) {
-        const container = document.getElementById('danmuContainer');
-        
-        // 移除初始提示
-        if (container.querySelector('.opacity-60')) {
-            container.innerHTML = '';
-        }
-        
-        const messageHtml = `
-            <div class="danmu-item">
-                <span class="danmu-user">${user}</span>
-                <span class="danmu-content">${content}</span>
-                <span class="danmu-time">${time}</span>
-            </div>
-        `;
-        
-        container.insertAdjacentHTML('beforeend', messageHtml);
-        container.scrollTop = container.scrollHeight;
-        
-        this.danmuMessages.push({ user, content, time });
-    }
-
-    /**
-     * 检查关键词 - 智能响应
-     */
-    checkKeywords(message) {
-        const lowerMessage = message.toLowerCase();
-        
-        this.productBindings.forEach((binding, productId) => {
-            if (binding.keywords && binding.keywords.length > 0) {
-                binding.keywords.forEach(keyword => {
-                    if (lowerMessage.includes(keyword.toLowerCase())) {
-                        this.triggerProductResponse(productId, keyword);
-                    }
-                });
-            }
-        });
-    }
-
-    /**
-     * 触发商品响应 - 自动推送
-     */
-    triggerProductResponse(productId, keyword) {
-        const binding = this.productBindings.get(productId);
-        if (!binding) return;
-        
-        this.log(`关键词触发: ${keyword} -> 商品: ${binding.name}`, 'info');
-        
-        // 添加到自动队列
-        if (binding.video) {
-            this.autoQueue.push({
-                type: 'product',
-                productId: productId,
-                name: binding.name,
-                file: binding.video,
-                triggeredBy: keyword
-            });
-            
-            this.updateQueueDisplay();
-            this.log(`自动队列: ${binding.name} 已添加`, 'success');
-        }
-    }
-
-    /**
-     * 开始队列播放 - 智能调度
-     */
-    startQueuePlayback() {
-        if (this.playbackInterval) return;
-        
-        this.playbackInterval = setInterval(() => {
-            this.processNextInQueue();
-        }, 5000); // 每5秒检查一次队列
-    }
-
-    /**
-     * 处理队列中的下一个项目
-     */
-    processNextInQueue() {
-        // 优先处理用户点播
-        if (this.userQueue.length > 0 && !this.isPlayingUserRequest) {
-            const nextUserItem = this.userQueue.shift();
-            this.playItem(nextUserItem, true);
+        if (!username) {
+            this.addLog('推流码', '请先输入TikTok用户名', 'error');
+            alert('请先完成TikTok登录或手动输入用户名');
             return;
         }
         
-        // 然后处理自动推送
-        if (this.autoQueue.length > 0) {
-            const nextAutoItem = this.autoQueue.shift();
-            this.playItem(nextAutoItem, false);
+        if (!deviceId) {
+            this.addLog('推流码', '请先输入设备ID (DID)', 'error');
+            alert('请输入设备ID (DID)');
+            return;
         }
-    }
-
-    /**
-     * 播放项目 - 全息播放
-     */
-    playItem(item, isUserRequest) {
-        this.currentPlaying = item;
-        this.isPlayingUserRequest = isUserRequest;
         
-        const status = isUserRequest ? '用户请求' : '自动推送';
-        this.log(`正在播放: ${item.name} [${status}]`, 'info');
+        this.addLog('推流码', `正在获取推流码，跳转到 @${username} 的直播页面...`, 'info');
         
-        // 更新UI
-        document.getElementById('currentFile').textContent = item.name;
+        // 构建直播页面URL - 符合用户要求的格式
+        const livePageUrl = `https://www.tiktok.com/@${username}/live`;
         
-        // 模拟播放完成
+        // 在新标签页打开直播页面
+        window.open(livePageUrl, '_blank');
+        
+        this.addLog('推流码', `已跳转到直播页面: @${username}/live`, 'success');
+        this.addLog('推流码', '请在TikTok页面开启直播，然后复制推流码', 'warning');
+        
+        // 提示用户输入推流码
         setTimeout(() => {
-            this.currentPlaying = null;
-            this.isPlayingUserRequest = false;
-            document.getElementById('currentFile').textContent = 'NONE';
-            this.log(`播放完成: ${item.name}`, 'success');
-        }, item.duration * 1000 || 30000);
-        
-        this.updateQueueDisplay();
-    }
-
-    /**
-     * 停止当前播放
-     */
-    stopCurrentPlayback() {
-        if (this.playbackInterval) {
-            clearInterval(this.playbackInterval);
-            this.playbackInterval = null;
-        }
-        
-        this.currentPlaying = null;
-        this.isPlayingUserRequest = false;
-        document.getElementById('currentFile').textContent = 'NONE';
-        
-        this.log('播放已终止', 'warning');
-    }
-
-    /**
-     * 更新队列显示 - 全息队列
-     */
-    updateQueueDisplay() {
-        // 更新自动队列
-        const autoQueueEl = document.getElementById('autoQueue');
-        const autoCountEl = document.getElementById('autoQueueCount');
-        
-        if (this.autoQueue.length === 0) {
-            autoQueueEl.innerHTML = '<div class="opacity-60">无自动内容</div>';
-            autoCountEl.textContent = '0';
-        } else {
-            autoQueueEl.innerHTML = this.autoQueue.map(item => 
-                `<div class="queue-item-name">${item.name}</div>`
-            ).join('');
-            autoCountEl.textContent = this.autoQueue.length.toString();
-        }
-        
-        // 更新用户队列
-        const userQueueEl = document.getElementById('userQueue');
-        const userCountEl = document.getElementById('userQueueCount');
-        
-        if (this.userQueue.length === 0) {
-            userQueueEl.innerHTML = '<div class="opacity-60">无用户请求</div>';
-            userCountEl.textContent = '0';
-        } else {
-            userQueueEl.innerHTML = this.userQueue.map(item => 
-                `<div class="queue-item-name">${item.name}</div>`
-            ).join('');
-            userCountEl.textContent = this.userQueue.length.toString();
-        }
-    }
-
-    /**
-     * 更新商品计数 - 全息数据
-     */
-    updateProductCount() {
-        const count = this.productBindings.size;
-        document.getElementById('productCount').textContent = count;
-        
-        // 添加全息动画效果
-        const countEl = document.getElementById('productCount');
-        countEl.style.transform = 'scale(1.2)';
-        countEl.style.color = 'var(--neon-cyan)';
-        setTimeout(() => {
-            countEl.style.transform = 'scale(1)';
-            countEl.style.color = '';
-        }, 300);
-    }
-
-    /**
-     * 更新UI状态 - 全息界面更新
-     */
-    updateUI() {
-        // 更新登录状态
-        const loginStatus = document.getElementById('loginStatus');
-        const loginBtn = document.getElementById('loginBtn');
-        
-        if (this.isLoggedIn) {
-            loginStatus.textContent = '在线';
-            loginStatus.className = 'text-sm font-bold text-green-400 tracking-wider';
-            loginBtn.innerHTML = '<i class="fas fa-check"></i> 已登录';
-            loginBtn.classList.remove('btn-info');
-            loginBtn.classList.add('btn-success');
-        } else {
-            loginStatus.textContent = '离线';
-            loginStatus.className = 'text-sm font-bold text-red-400 tracking-wider';
-            loginBtn.innerHTML = '<i class="fas fa-qrcode"></i> 扫码登录';
-            loginBtn.classList.remove('btn-success');
-            loginBtn.classList.add('btn-info');
-        }
-        
-        // 更新系统状态
-        this.updateSystemStatus();
-        
-        // 更新推流状态
-        this.updateStreamingUI();
-        
-        // 更新商品计数
-        this.updateProductCount();
-        
-        // 更新队列显示
-        this.updateQueueDisplay();
-    }
-
-    /**
-     * 更新系统状态 - 全息状态指示器
-     */
-    updateSystemStatus() {
-        const statusText = document.getElementById('statusText');
-        const statusIndicator = document.getElementById('statusIndicator');
-        
-        if (this.isStreaming) {
-            statusText.textContent = '推流中';
-            statusText.className = 'text-lg font-bold text-green-400 tracking-wider';
-            statusIndicator.className = 'w-4 h-4 bg-green-500 rounded-full status-indicator neon-border';
-        } else if (this.isLoggedIn) {
-            statusText.textContent = '在线';
-            statusText.className = 'text-lg font-bold text-cyan-400 tracking-wider';
-            statusIndicator.className = 'w-4 h-4 bg-cyan-500 rounded-full status-indicator neon-border';
-        } else {
-            statusText.textContent = '离线';
-            statusText.className = 'text-lg font-bold text-red-400 tracking-wider';
-            statusIndicator.className = 'w-4 h-4 bg-red-500 rounded-full status-indicator neon-border';
-        }
-    }
-
-    /**
-     * 更新推流UI - 全息推流控制
-     */
-    updateStreamingUI() {
-        const startBtn = document.getElementById('startStreamBtn');
-        const stopBtn = document.getElementById('stopStreamBtn');
-        const streamStatus = document.getElementById('streamStatus');
-        
-        if (this.isStreaming) {
-            startBtn.disabled = true;
-            stopBtn.disabled = false;
-            streamStatus.textContent = '直播中';
-            streamStatus.className = 'text-sm font-bold text-green-400 tracking-wider';
+            const streamKey = prompt('请在TikTok直播页面中找到推流码并粘贴到这里：\n\n获取推流码方法：\n1. 在直播页面中找到"推流设置"或"直播设置"\n2. 复制RTMP推流码\n3. 粘贴到下方输入框中');
             
-            // 添加全息动画
-            startBtn.classList.add('opacity-50');
-            stopBtn.classList.remove('opacity-50');
-        } else {
-            startBtn.disabled = false;
-            stopBtn.disabled = true;
-            streamStatus.textContent = '离线';
-            streamStatus.className = 'text-sm font-bold text-red-400 tracking-wider';
-            
-            startBtn.classList.remove('opacity-50');
-            stopBtn.classList.add('opacity-50');
-        }
-    }
-
-    /**
-     * 加载配置 - 全息配置加载
-     */
-    loadConfig() {
-        try {
-            const savedConfig = localStorage.getItem('tiktokCyberConfig');
-            if (savedConfig) {
-                const config = JSON.parse(savedConfig);
-                // 恢复配置逻辑
-                this.log('CYBER CONFIGURATION LOADED', 'success');
+            if (streamKey && streamKey.trim()) {
+                this.currentStreamKey = streamKey.trim();
+                document.getElementById('streamKey').value = streamKey.trim();
+                this.addLog('推流码', '推流码获取成功', 'success');
+                this.addLog('推流码', `推流码: ${streamKey.substring(0, 20)}...`, 'info');
+            } else {
+                this.addLog('推流码', '用户取消了推流码输入', 'warning');
             }
-        } catch (error) {
-            this.log('CONFIGURATION LOAD FAILED', 'error');
-        }
+        }, 5000);
     }
 
-    /**
-     * 保存配置 - 全息配置存储
-     */
-    saveConfig() {
-        try {
-            const config = {
-                // 配置数据
-            };
-            localStorage.setItem('tiktokCyberConfig', JSON.stringify(config));
-            this.log('配置已保存', 'success');
-        } catch (error) {
-            this.log('配置保存失败', 'error');
-        }
-    }
-
-    /**
-     * 清空日志 - 全息日志清除
-     */
-    clearLogs() {
-        const container = document.getElementById('logContainer');
-        container.innerHTML = '<div class="text-green-400">[系统] 终端已清空</div>';
-        this.log('终端已清空', 'warning');
-    }
-
-    /**
-     * 导出日志 - 全息数据导出
-     */
-    exportLogs() {
-        const logs = Array.from(document.querySelectorAll('#logContainer > div'))
-            .map(div => div.textContent)
-            .join('\n');
+    // 打开直播页面
+    openLivePage() {
+        const username = document.getElementById('tiktokUsername').value.trim();
         
-        const blob = new Blob([logs], { type: 'text/plain' });
+        if (!username) {
+            this.addLog('直播页面', '请先输入TikTok用户名', 'error');
+            alert('请输入TikTok用户名');
+            return;
+        }
+        
+        const livePageUrl = `https://www.tiktok.com/@${username}/live`;
+        window.open(livePageUrl, '_blank');
+        
+        this.addLog('直播页面', `已打开直播页面: @${username}/live`, 'success');
+    }
+
+    // 模拟推流码生成
+    simulateStreamKeyGeneration(username, deviceId) {
+        // 模拟从TikTok API获取推流码
+        const streamKey = `ttlive_${username}_${deviceId}_${Date.now()}`;
+        
+        this.currentStreamKey = streamKey;
+        document.getElementById('streamKey').value = streamKey;
+        
+        this.addLog('推流码', '推流码获取成功', 'success');
+        this.addLog('推流码', `推流码: ${streamKey.substring(0, 20)}...`, 'info');
+    }
+
+    // 处理Cookie输入
+    handleCookieInput(cookieData) {
+        try {
+            // 解析Cookie获取用户名
+            let username = '';
+            const cookieParts = cookieData.split(';');
+            
+            for (let part of cookieParts) {
+                const [name, value] = part.trim().split('=');
+                if (name.includes('username') || name.includes('unique_id') || name.includes('user_id')) {
+                    username = decodeURIComponent(value);
+                    break;
+                }
+            }
+            
+            // 如果没有找到用户名，让用户手动输入
+            if (!username) {
+                username = prompt('请输入您的TikTok用户名（不包含@符号）：');
+                if (!username || !username.trim()) {
+                    this.addLog('登录', '用户名不能为空，登录失败', 'error');
+                    return;
+                }
+            }
+            
+            // 保存到本地存储
+            localStorage.setItem('tiktok_username', username.trim());
+            localStorage.setItem('tiktok_cookie', cookieData);
+            
+            // 更新UI
+            document.getElementById('tiktokUsername').value = username.trim();
+            document.getElementById('loginStatus').textContent = '已登录';
+            document.getElementById('loginStatus').className = 'text-sm font-medium text-green-600';
+            
+            this.isLoggedIn = true;
+            this.updateSystemStatus('在线', 'success');
+            this.addLog('登录', `TikTok账号 @${username.trim()} 登录成功`, 'success');
+            
+            this.showNotification('成功', 'TikTok登录成功', 'success');
+            
+        } catch (error) {
+            this.addLog('登录', `处理Cookie失败: ${error.message}`, 'error');
+            this.showNotification('登录失败', 'Cookie格式错误，请重新获取', 'error');
+        }
+    }
+
+    // 检查登录状态
+    checkLoginStatus() {
+        // 检查本地存储
+        const savedUsername = localStorage.getItem('tiktok_username');
+        const savedCookie = localStorage.getItem('tiktok_cookie');
+        
+        if (savedUsername && savedCookie) {
+            this.isLoggedIn = true;
+            document.getElementById('tiktokUsername').value = savedUsername;
+            document.getElementById('loginStatus').textContent = '已登录';
+            document.getElementById('loginStatus').className = 'text-sm font-medium text-green-600';
+            
+            this.updateSystemStatus('在线', 'success');
+            this.addLog('登录', `TikTok账号 @${savedUsername} 已登录`, 'success');
+        } else {
+            this.isLoggedIn = false;
+            document.getElementById('loginStatus').textContent = '未登录';
+            document.getElementById('loginStatus').className = 'text-sm font-medium text-red-600';
+            
+            this.updateSystemStatus('离线', 'error');
+        }
+    }
+
+    // 开始推流
+    startStreaming() {
+        if (!this.currentStreamKey) {
+            this.addLog('推流', '请先获取推流码', 'error');
+            alert('请先获取推流码');
+            return;
+        }
+        
+        if (this.isStreaming) {
+            this.addLog('推流', '推流已在进行中', 'warning');
+            return;
+        }
+        
+        this.isStreaming = true;
+        document.getElementById('startStreamBtn').disabled = true;
+        document.getElementById('stopStreamBtn').disabled = false;
+        document.getElementById('streamStatus').textContent = '推流中';
+        document.getElementById('streamStatus').className = 'font-semibold text-green-600';
+        
+        this.addLog('推流', '开始推流...', 'success');
+        this.addLog('推流', `使用推流码: ${this.currentStreamKey.substring(0, 20)}...`, 'info');
+        
+        // 模拟推流过程
+        this.simulateStreaming();
+    }
+
+    // 停止推流
+    stopStreaming() {
+        if (!this.isStreaming) {
+            this.addLog('推流', '推流已停止', 'warning');
+            return;
+        }
+        
+        this.isStreaming = false;
+        document.getElementById('startStreamBtn').disabled = false;
+        document.getElementById('stopStreamBtn').disabled = true;
+        document.getElementById('streamStatus').textContent = '离线';
+        document.getElementById('streamStatus').className = 'font-semibold text-red-600';
+        document.getElementById('currentFile').textContent = '无';
+        
+        this.addLog('推流', '推流已停止', 'success');
+    }
+
+    // 模拟推流过程
+    simulateStreaming() {
+        const videoFiles = ['video1.mp4', 'video2.mp4', 'video3.mp4'];
+        let currentIndex = 0;
+        
+        const streamInterval = setInterval(() => {
+            if (!this.isStreaming) {
+                clearInterval(streamInterval);
+                return;
+            }
+            
+            const currentFile = videoFiles[currentIndex % videoFiles.length];
+            document.getElementById('currentFile').textContent = currentFile;
+            this.addLog('推流', `正在播放: ${currentFile}`, 'info');
+            
+            currentIndex++;
+        }, 10000); // 每10秒切换一个文件
+    }
+
+    // 选择目录
+    selectDirectory(type) {
+        // 模拟目录选择
+        const mockDirectory = `/用户/视频/${type === 'video' ? 'TikTok视频' : 'TikTok音频'}`;
+        
+        if (type === 'video') {
+            document.getElementById('videoDir').value = mockDirectory;
+        } else {
+            document.getElementById('audioDir').value = mockDirectory;
+        }
+        
+        this.addLog('文件', `已选择${type === 'video' ? '视频' : '音频'}目录: ${mockDirectory}`, 'success');
+    }
+
+    // 更新系统状态
+    updateSystemStatus(status, type) {
+        document.getElementById('statusText').textContent = status;
+        document.getElementById('statusText').className = `text-lg font-semibold status-${type}`;
+        
+        const indicator = document.getElementById('statusIndicator');
+        if (type === 'success') {
+            indicator.className = 'w-3 h-3 bg-green-500 rounded-full';
+        } else if (type === 'error') {
+            indicator.className = 'w-3 h-3 bg-red-500 rounded-full';
+        } else {
+            indicator.className = 'w-3 h-3 bg-yellow-500 rounded-full';
+        }
+    }
+
+    // 添加日志
+    addLog(source, message, type = 'info') {
+        const timestamp = new Date().toLocaleTimeString();
+        const logEntry = `[${timestamp}] [${source}] ${message}`;
+        
+        this.logs.push({ timestamp, source, message, type });
+        
+        const logContainer = document.getElementById('logContainer');
+        const logDiv = document.createElement('div');
+        
+        let colorClass = 'text-gray-600';
+        if (type === 'success') colorClass = 'text-green-600';
+        else if (type === 'error') colorClass = 'text-red-600';
+        else if (type === 'warning') colorClass = 'text-yellow-600';
+        else if (type === 'info') colorClass = 'text-blue-600';
+        
+        logDiv.className = `${colorClass} mb-1`;
+        logDiv.textContent = logEntry;
+        
+        logContainer.appendChild(logDiv);
+        logContainer.scrollTop = logContainer.scrollHeight;
+        
+        // 限制日志数量
+        if (logContainer.children.length > 100) {
+            logContainer.removeChild(logContainer.firstChild);
+        }
+    }
+
+    // 清空日志
+    clearLogs() {
+        document.getElementById('logContainer').innerHTML = '';
+        this.logs = [];
+        this.addLog('系统', '日志已清空', 'info');
+    }
+
+    // 导出日志
+    exportLogs() {
+        const logContent = this.logs.map(log => 
+            `[${log.timestamp}] [${log.source}] ${log.message}`
+        ).join('\n');
+        
+        const blob = new Blob([logContent], { type: 'text/plain' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `cyber-streaming-logs-${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.txt`;
+        a.download = `tiktok_live_logs_${new Date().toISOString().slice(0, 10)}.txt`;
         a.click();
         URL.revokeObjectURL(url);
         
-        this.log('日志已导出到赛博文件', 'success');
-    }
-
-    /**
-     * 模拟API调用 - 量子通信模拟
-     */
-    simulateAPICall(delay = 1000) {
-        return new Promise((resolve, reject) => {
-            setTimeout(() => {
-                if (Math.random() > 0.1) { // 90% 成功率
-                    resolve({ success: true });
-                } else {
-                    reject(new Error('量子通信失败'));
-                }
-            }, delay);
-        });
-    }
-
-    /**
-     * 日志记录 - 全息日志系统
-     */
-    log(message, type = 'info') {
-        const container = document.getElementById('logContainer');
-        const timestamp = new Date().toLocaleTimeString();
-        
-        const colors = {
-            info: 'text-cyan-400',
-            success: 'text-green-400',
-            warning: 'text-yellow-400',
-            error: 'text-red-400'
-        };
-        
-        const prefixes = {
-            info: '[信息]',
-            success: '[成功]',
-            warning: '[警告]',
-            error: '[错误]'
-        };
-        
-        const logEntry = document.createElement('div');
-        logEntry.className = `${colors[type]} font-mono`;
-        logEntry.innerHTML = `${prefixes[type]} ${message}`;
-        
-        container.appendChild(logEntry);
-        container.scrollTop = container.scrollHeight;
-        
-        // 限制日志数量
-        if (container.children.length > 1000) {
-            container.removeChild(container.firstChild);
-        }
+        this.addLog('系统', '日志已导出', 'success');
     }
 }
 
-// 初始化系统
-const tiktokSystem = new TikTokLiveSystem();
-
-// 全局函数供HTML调用
-window.tiktokSystem = tiktokSystem;
+// 初始化应用
+document.addEventListener('DOMContentLoaded', () => {
+    new TikTokLiveHelper();
+});

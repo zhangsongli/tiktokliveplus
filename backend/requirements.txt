@@ -2,15 +2,13 @@ Flask==2.3.3
 Flask-SQLAlchemy==3.0.5
 Flask-CORS==4.0.0
 Flask-Session==0.5.0
+Flask-JWT-Extended==4.5.3
 Werkzeug==2.3.7
 SQLAlchemy==2.0.23
 psutil==5.9.6
 requests==2.31.0
 python-dotenv==1.0.0
 Pillow==10.1.0
-uuid==1.30
-mimetypes==0.5.0
-platform==1.0.8
 urllib3==2.1.0
 cryptography==41.0.7
 bcrypt==4.1.2

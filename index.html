@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TikTok无人直播系统 - TikTok Plus</title>
+    <title>TikTok直播助手</title>
     
     <!-- TailwindCSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -14,220 +14,146 @@
     <!-- Font Awesome -->
     <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     
-    <!-- Google Fonts - 赛博朋克字体 -->
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
-    <!-- Custom CSS -->
-    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* 简洁的CSS变量 */
+        :root {
+            --primary: #0066cc;
+            --primary-hover: #0052a3;
+            --success: #10b981;
+            --error: #ef4444;
+            --warning: #f59e0b;
+            --background: #ffffff;
+            --surface: #f8fafc;
+            --text: #1e293b;
+            --text-secondary: #64748b;
+            --border: #e2e8f0;
+        }
+        
+        /* 深色模式 */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --background: #0f172a;
+                --surface: #1e293b;
+                --text: #f1f5f9;
+                --text-secondary: #94a3b8;
+                --border: #334155;
+            }
+        }
+        
+        body {
+            background-color: var(--background);
+            color: var(--text);
+        }
+        
+        .card {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            border-color: var(--primary-hover);
+        }
+        
+        .status-offline { color: var(--error); }
+        .status-online { color: var(--success); }
+        .status-warning { color: var(--warning); }
+    </style>
 </head>
 <body class="min-h-screen">
-    <!-- 主容器 -->
-    <div class="container mx-auto px-4 py-8 max-w-7xl">
+    <div class="container mx-auto px-4 py-6 max-w-6xl">
         
-        <!-- 顶部标题栏 - 全息风格 -->
-        <header class="hologram-card mb-8 p-8">
+        <!-- 顶部标题栏 -->
+        <header class="card p-6 mb-6">
             <div class="flex items-center justify-between">
-                <div class="flex items-center space-x-6">
-                    <div class="w-16 h-16 bg-gradient-to-br from-cyan-400 to-purple-600 rounded-xl flex items-center justify-center neon-border">
-                        <i class="fab fa-tiktok text-white text-2xl"></i>
+                <div class="flex items-center space-x-4">
+                    <div class="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center">
+                        <i class="fab fa-tiktok text-white text-xl"></i>
                     </div>
                     <div>
-                        <h1 class="text-4xl font-black hologram-text">TIKTOK PLUS</h1>
-                        <p class="text-cyan-300 font-medium tracking-wider">赛博直播系统</p>
+                        <h1 class="text-2xl font-bold">TikTok直播助手</h1>
+                        <p class="text-sm text-gray-500">专业直播推流工具</p>
                     </div>
                 </div>
-                <div class="flex items-center space-x-6">
+                <div class="flex items-center space-x-4">
                     <div class="text-right">
-                        <p class="text-sm text-cyan-300 font-medium">系统状态</p>
-                        <p id="statusText" class="text-lg font-bold text-red-400 tracking-wider">离线</p>
+                        <p class="text-sm text-gray-500">系统状态</p>
+                        <p id="statusText" class="text-lg font-semibold status-offline">离线</p>
                     </div>
-                    <div class="w-4 h-4 bg-red-500 rounded-full status-indicator neon-border" id="statusIndicator"></div>
+                    <div class="w-3 h-3 bg-red-500 rounded-full" id="statusIndicator"></div>
                 </div>
             </div>
         </header>
 
-        <!-- 导航按钮区 - 控制面板风格 -->
-        <section class="hologram-card mb-8 p-6">
-            <div class="flex flex-wrap gap-4">
-                <button class="btn btn-primary gap-2">
-                    <i class="fas fa-arrow-left"></i>
-                    返回
-                </button>
-                <button class="btn btn-info gap-2">
-                    <i class="fas fa-eye"></i>
-                    预览
-                </button>
-                <button class="btn btn-success gap-2">
-                    <i class="fas fa-play"></i>
-                    开始直播
-                </button>
-                <button class="btn btn-warning gap-2">
-                    <i class="fas fa-cog"></i>
-                    配置
-                </button>
-            </div>
-        </section>
-
-        <!-- 快捷操作区 - 全息控制面板 -->
-        <section class="hologram-card mb-8 p-6">
-            <h2 class="text-xl font-bold text-cyan-300 mb-6 tracking-wider">快捷控制</h2>
-            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-                <button class="btn btn-info gap-2">
-                    <i class="fas fa-login"></i>
-                    登录
-                </button>
-                <button class="btn btn-success gap-2">
-                    <i class="fas fa-key"></i>
-                    获取密钥
-                </button>
-                <button class="btn btn-warning gap-2">
-                    <i class="fas fa-video"></i>
-                    开始
-                </button>
-                <button class="btn btn-error gap-2">
-                    <i class="fas fa-stop"></i>
-                    停止
-                </button>
-                <button class="btn btn-primary gap-2">
-                    <i class="fas fa-comments"></i>
-                    聊天
-                </button>
-                <button class="btn btn-secondary gap-2">
-                    <i class="fas fa-file-alt"></i>
-                    文件
-                </button>
-            </div>
-        </section>
-
-        <!-- 主要内容区 - 双列全息面板 -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+        <!-- 主要功能区域 -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
             
-            <!-- 左侧：账号和推流设置 -->
-            <section class="hologram-card p-8">
-                <h2 class="text-xl font-bold text-cyan-300 mb-6 tracking-wider">账号与推流</h2>
+            <!-- TikTok登录区域 -->
+            <section class="card p-6 lg:col-span-2">
+                <h2 class="text-xl font-semibold mb-4 flex items-center">
+                    <i class="fab fa-tiktok mr-2 text-blue-600"></i>
+                    TikTok账号登录
+                </h2>
                 
-                <!-- TikTok登录 - 霓虹风格 -->
-                <div class="mb-8">
-                    <div class="flex items-center justify-between mb-4">
-                        <h3 class="text-lg font-semibold text-cyan-300">TikTok登录</h3>
-                        <button id="loginBtn" class="btn btn-info gap-2">
-                            <i class="fas fa-qrcode"></i>
-                            扫码登录
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                        <div>
+                            <p class="font-medium">登录状态</p>
+                            <p id="loginStatus" class="text-sm text-gray-500">未登录</p>
+                        </div>
+                        <button id="tiktokLoginBtn" class="btn btn-primary gap-2">
+                            <i class="fas fa-external-link-alt"></i>
+                            跳转到TikTok登录
                         </button>
                     </div>
-                    <div class="neon-border p-4 data-stream">
-                        <div class="flex items-center justify-between">
-                            <span class="text-sm text-cyan-300 font-medium">状态:</span>
-                            <span id="loginStatus" class="text-sm font-bold text-red-400 tracking-wider">离线</span>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-2">TikTok用户名</label>
+                            <input type="text" id="tiktokUsername" placeholder="输入你的TikTok用户名" 
+                                   class="input input-bordered w-full">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-2">设备ID (DID)</label>
+                            <input type="text" id="deviceId" placeholder="从手机TikTok获取DID" 
+                                   class="input input-bordered w-full">
                         </div>
                     </div>
-                </div>
-
-                <!-- 推流码获取 - 全息输入 -->
-                <div class="mb-8">
-                    <h3 class="text-lg font-semibold text-cyan-300 mb-4">推流码</h3>
-                    <div class="space-y-4">
-                        <div class="form-control">
-                            <label class="label">
-                                <span class="label-text text-cyan-200">设备ID (DID)</span>
-                            </label>
-                            <input type="text" id="deviceId" placeholder="从手机TikTok获取DID" class="input input-bordered">
-                        </div>
-                        <button id="getStreamKeyBtn" class="btn btn-success btn-block gap-2">
+                    
+                    <div class="flex gap-3">
+                        <button id="getStreamKeyBtn" class="btn btn-success gap-2">
                             <i class="fas fa-key"></i>
-                            生成推流码
+                            获取推流码
                         </button>
-                        <div class="neon-border p-4">
-                            <label class="label">
-                                <span class="label-text text-cyan-200">推流码:</span>
-                            </label>
-                            <textarea id="streamKey" class="textarea textarea-bordered w-full" rows="3" readonly placeholder="推流码将显示在这里"></textarea>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 基础设置 - 全息配置 -->
-                <div>
-                    <h3 class="text-lg font-semibold text-cyan-300 mb-4">基础配置</h3>
-                    <div class="space-y-4">
-                        <div class="form-control">
-                            <label class="label">
-                                <span class="label-text text-cyan-200">RTMP服务器</span>
-                            </label>
-                            <input type="text" id="rtmpServer" value="rtmp://live.tiktok.com/live" class="input input-bordered">
-                        </div>
-                        <div class="grid grid-cols-2 gap-4">
-                            <div class="form-control">
-                                <label class="label">
-                                    <span class="label-text text-cyan-200">自动关闭(分钟)</span>
-                                </label>
-                                <input type="number" id="autoCloseTime" value="60" class="input input-bordered">
-                            </div>
-                            <div class="form-control">
-                                <label class="label">
-                                    <span class="label-text text-cyan-200">刷时间隔(秒)</span>
-                                </label>
-                                <input type="number" id="brushTime" value="30" class="input input-bordered">
-                            </div>
-                        </div>
+                        <button id="openLivePageBtn" class="btn btn-info gap-2">
+                            <i class="fas fa-external-link-alt"></i>
+                            打开直播页面
+                        </button>
                     </div>
                 </div>
             </section>
 
-            <!-- 右侧：文件管理和推流控制 -->
-            <section class="hologram-card p-8">
-                <h2 class="text-xl font-bold text-cyan-300 mb-6 tracking-wider">媒体与推流</h2>
+            <!-- 推流控制区域 -->
+            <section class="card p-6">
+                <h2 class="text-xl font-semibold mb-4 flex items-center">
+                    <i class="fas fa-broadcast-tower mr-2 text-green-600"></i>
+                    推流控制
+                </h2>
                 
-                <!-- 文件目录设置 - 全息文件管理 -->
-                <div class="mb-8">
-                    <h3 class="text-lg font-semibold text-cyan-300 mb-4">目录配置</h3>
-                    <div class="space-y-4">
-                        <div class="form-control">
-                            <label class="label">
-                                <span class="label-text text-cyan-200">视频目录</span>
-                            </label>
-                            <div class="flex gap-3">
-                                <input type="text" id="videoDir" placeholder="选择视频目录" class="input input-bordered flex-1" readonly>
-                                <button id="selectVideoDirBtn" class="btn btn-outline gap-2">
-                                    <i class="fas fa-folder-open"></i>
-                                    浏览
-                                </button>
-                            </div>
-                        </div>
-                        <div class="form-control">
-                            <label class="label">
-                                <span class="label-text text-cyan-200">音频目录</span>
-                            </label>
-                            <div class="flex gap-3">
-                                <input type="text" id="audioDir" placeholder="选择音频目录" class="input input-bordered flex-1" readonly>
-                                <button id="selectAudioDirBtn" class="btn btn-outline gap-2">
-                                    <i class="fas fa-folder-open"></i>
-                                    浏览
-                                </button>
-                            </div>
-                        </div>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">推流码</label>
+                        <textarea id="streamKey" class="textarea textarea-bordered w-full h-20" 
+                                  placeholder="推流码将显示在这里" readonly></textarea>
                     </div>
-                </div>
-
-                <!-- 商品绑定管理 - 全息数据 -->
-                <div class="mb-8">
-                    <div class="flex items-center justify-between mb-4">
-                        <h3 class="text-lg font-semibold text-cyan-300">商品绑定</h3>
-                        <button id="manageProductsBtn" class="btn btn-sm btn-outline gap-2">
-                            <i class="fas fa-edit"></i>
-                            管理
-                        </button>
-                    </div>
-                    <div class="neon-border p-4 data-stream">
-                        <p class="text-sm text-cyan-200 mb-2">已绑定商品:</p>
-                        <p id="productCount" class="text-2xl font-black hologram-text">0</p>
-                    </div>
-                </div>
-
-                <!-- 推流控制 - 全息控制台 -->
-                <div>
-                    <h3 class="text-lg font-semibold text-cyan-300 mb-4">推流控制</h3>
-                    <div class="grid grid-cols-2 gap-4">
+                    
+                    <div class="grid grid-cols-2 gap-3">
                         <button id="startStreamBtn" class="btn btn-success gap-2">
                             <i class="fas fa-play"></i>
                             开始推流
@@ -238,72 +164,61 @@
                         </button>
                     </div>
                     
-                    <!-- 推流状态 - 全息显示 -->
-                    <div class="mt-6 neon-border p-6">
-                        <div class="flex items-center justify-between mb-3">
-                            <span class="text-sm font-bold text-cyan-300">推流状态:</span>
-                            <span id="streamStatus" class="text-sm font-bold text-red-400 tracking-wider">离线</span>
+                    <div class="p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                        <div class="flex justify-between text-sm">
+                            <span>推流状态:</span>
+                            <span id="streamStatus" class="font-semibold status-offline">离线</span>
                         </div>
-                        <div class="flex items-center justify-between">
-                            <span class="text-sm font-bold text-cyan-300">正在播放:</span>
-                            <span id="currentFile" class="text-sm text-cyan-200 font-mono">无</span>
+                        <div class="flex justify-between text-sm mt-1">
+                            <span>当前文件:</span>
+                            <span id="currentFile" class="text-gray-500 truncate">无</span>
                         </div>
                     </div>
                 </div>
             </section>
         </div>
 
-        <!-- 弹幕监听和队列管理 - 全息监控 -->
-        <section class="hologram-card mb-8 p-8">
-            <h2 class="text-xl font-bold text-cyan-300 mb-6 tracking-wider">弹幕监听与队列</h2>
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                
-                <!-- 弹幕监听 - 霓虹聊天 -->
+        <!-- 媒体文件管理 -->
+        <section class="card p-6 mb-6">
+            <h2 class="text-xl font-semibold mb-4 flex items-center">
+                <i class="fas fa-folder-open mr-2 text-purple-600"></i>
+                媒体文件管理
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                    <div class="flex items-center justify-between mb-4">
-                        <h3 class="text-lg font-semibold text-cyan-300">直播间聊天</h3>
-                        <button id="toggleDanmuBtn" class="btn btn-sm btn-outline gap-2">
-                            <i class="fas fa-ear-listen"></i>
-                            开始监听
+                    <label class="block text-sm font-medium mb-2">视频目录</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="videoDir" placeholder="选择视频目录" 
+                               class="input input-bordered flex-1" readonly>
+                        <button id="selectVideoDirBtn" class="btn btn-outline gap-2">
+                            <i class="fas fa-folder-open"></i>
+                            浏览
                         </button>
                     </div>
-                    <div class="neon-border h-64 overflow-y-auto p-4" id="danmuContainer">
-                        <p class="text-cyan-300 text-center mt-24 opacity-60">等待聊天消息...</p>
-                    </div>
                 </div>
-
-                <!-- 队列管理 - 全息队列 -->
                 <div>
-                    <h3 class="text-lg font-semibold text-cyan-300 mb-4">播放队列</h3>
-                    <div class="space-y-4">
-                        <div class="neon-border p-4">
-                            <div class="flex items-center justify-between mb-3">
-                                <span class="text-sm font-bold text-cyan-300">自动队列</span>
-                                <span id="autoQueueCount" class="text-xs bg-cyan-500 text-black px-3 py-1 rounded font-bold">0</span>
-                            </div>
-                            <div id="autoQueue" class="text-xs text-cyan-200 min-h-[60px] font-mono">
-                                无自动内容
-                            </div>
-                        </div>
-                        <div class="neon-border p-4">
-                            <div class="flex items-center justify-between mb-3">
-                                <span class="text-sm font-bold text-green-300">用户请求</span>
-                                <span id="userQueueCount" class="text-xs bg-green-500 text-black px-3 py-1 rounded font-bold">0</span>
-                            </div>
-                            <div id="userQueue" class="text-xs text-green-200 min-h-[60px] font-mono">
-                                无用户请求
-                            </div>
-                        </div>
+                    <label class="block text-sm font-medium mb-2">音频目录</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="audioDir" placeholder="选择音频目录" 
+                               class="input input-bordered flex-1" readonly>
+                        <button id="selectAudioDirBtn" class="btn btn-outline gap-2">
+                            <i class="fas fa-folder-open"></i>
+                            浏览
+                        </button>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- 日志显示区 - 终端风格 -->
-        <section class="hologram-card p-8">
-            <div class="flex items-center justify-between mb-6">
-                <h2 class="text-xl font-bold text-cyan-300 tracking-wider">系统终端</h2>
-                <div class="flex gap-3">
+        <!-- 系统日志 -->
+        <section class="card p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-semibold flex items-center">
+                    <i class="fas fa-terminal mr-2 text-gray-600"></i>
+                    系统日志
+                </h2>
+                <div class="flex gap-2">
                     <button id="clearLogBtn" class="btn btn-sm btn-outline gap-2">
                         <i class="fas fa-trash"></i>
                         清空
@@ -314,76 +229,18 @@
                     </button>
                 </div>
             </div>
-            <div id="logContainer" class="h-80 overflow-y-auto font-mono text-sm">
-                <div class="text-green-400">[系统] TikTok赛博直播系统初始化...</div>
-                <div class="text-cyan-400">[连接] 建立安全通道...</div>
+            <div id="logContainer" class="h-64 overflow-y-auto font-mono text-sm bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
+                <div class="text-green-600">[系统] TikTok直播助手初始化...</div>
+                <div class="text-blue-600">[连接] 等待用户登录...</div>
             </div>
         </section>
 
-        <!-- 底部版权信息 - 赛博朋克风格 -->
-        <footer class="text-center text-cyan-300 font-mono text-sm mt-12 opacity-70">
-            <p class="tracking-wider">© 2024 TIKTOK PLUS 赛博直播系统</p>
-            <p class="text-xs text-purple-300 mt-2">专业无人直播解决方案</p>
+        <!-- 底部信息 -->
+        <footer class="text-center text-gray-500 text-sm mt-8">
+            <p>© 2024 TikTok直播助手 - 专业直播推流工具</p>
         </footer>
     </div>
 
-    <!-- 模态框：登录二维码 - 全息登录 -->
-    <dialog id="loginModal" class="modal">
-        <div class="modal-box max-w-sm">
-            <h3 class="font-bold text-xl hologram-text mb-6">TikTok登录</h3>
-            <div class="text-center">
-                <div id="qrCode" class="neon-border p-8 mb-6 flex items-center justify-center min-h-[200px]">
-                    <p class="text-cyan-300">GENERATING LOGIN QR CODE...</p>
-                </div>
-                <p class="text-cyan-200 mb-6 font-medium">SCAN WITH TIKTOK MOBILE APP</p>
-                <div class="modal-action">
-                    <button class="btn btn-info gap-2">
-                        <i class="fas fa-sync"></i>
-                        刷新
-                    </button>
-                    <form method="dialog">
-                        <button class="btn btn-outline">取消</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </dialog>
-
-    <!-- 模态框：商品管理 - 全息数据表 -->
-    <dialog id="productModal" class="modal">
-        <div class="modal-box max-w-4xl">
-            <h3 class="font-bold text-xl hologram-text mb-6">商品管理</h3>
-            <div class="overflow-x-auto">
-                <table class="table table-zebra w-full">
-                    <thead>
-                        <tr>
-                            <th>商品ID</th>
-                            <th>商品名称</th>
-                            <th>绑定视频</th>
-                            <th>绑定音频</th>
-                            <th>操作</th>
-                        </tr>
-                    </thead>
-                    <tbody id="productTableBody">
-                        <tr>
-                            <td colspan="5" class="text-center text-cyan-300">暂无商品数据</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-            <div class="modal-action">
-                <button id="addProductBtn" class="btn btn-success gap-2">
-                    <i class="fas fa-plus"></i>
-                    添加商品
-                </button>
-                <form method="dialog">
-                    <button class="btn btn-outline">关闭</button>
-                </form>
-            </div>
-        </div>
-    </dialog>
-
-    <!-- JavaScript -->
     <script src="script.js"></script>
 </body>
 </html>
