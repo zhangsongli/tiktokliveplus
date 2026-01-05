@@ -36,13 +36,13 @@ class TikTokLiveSystem {
      * 系统初始化 - 全息启动序列
      */
     init() {
-        this.log('CYBER STREAMING SYSTEM INITIALIZATION...', 'info');
-        this.log('ESTABLISHING SECURE NEURAL LINK...', 'info');
+        this.log('赛博直播系统初始化...', 'info');
+        this.log('建立安全神经连接...', 'info');
         this.bindEvents();
         this.loadConfig();
         this.updateUI();
-        this.log('HOLOGRAPHIC INTERFACE ONLINE', 'success');
-        this.log('SYSTEM READY FOR OPERATION', 'success');
+        this.log('全息界面已上线', 'success');
+        this.log('系统准备就绪', 'success');
     }
 
     /**
@@ -99,7 +99,7 @@ class TikTokLiveSystem {
         const modal = document.getElementById('loginModal');
         modal.showModal();
         this.generateQRCode();
-        this.log('HOLOGRAPHIC LOGIN INTERFACE ACTIVATED', 'info');
+        this.log('全息登录界面已激活', 'info');
     }
 
     /**
@@ -116,7 +116,7 @@ class TikTokLiveSystem {
                 </div>
             </div>
         `;
-        this.log('QUANTUM QR CODE GENERATED', 'success');
+        this.log('量子二维码已生成', 'success');
     }
 
     /**
@@ -126,11 +126,11 @@ class TikTokLiveSystem {
         const deviceId = document.getElementById('deviceId').value.trim();
         
         if (!deviceId) {
-            this.log('DEVICE ID REQUIRED FOR STREAM KEY GENERATION', 'error');
+            this.log('生成推流码需要设备ID', 'error');
             return;
         }
 
-        this.log('GENERATING ENCRYPTED STREAM KEY...', 'info');
+        this.log('正在生成加密推流码...', 'info');
         
         try {
             // 模拟API调用
@@ -141,12 +141,12 @@ class TikTokLiveSystem {
             this.currentStreamKey = streamKey;
             
             document.getElementById('streamKey').value = streamKey;
-            this.log('STREAM KEY GENERATED SUCCESSFULLY', 'success');
-            this.log('ENCRYPTION: AES-256-GCM', 'info');
+            this.log('推流码生成成功', 'success');
+            this.log('加密方式: AES-256-GCM', 'info');
             
         } catch (error) {
-            this.log('STREAM KEY GENERATION FAILED', 'error');
-            this.log(`ERROR: ${error.message}`, 'error');
+            this.log('推流码生成失败', 'error');
+            this.log(`错误: ${error.message}`, 'error');
         }
     }
 
@@ -154,7 +154,7 @@ class TikTokLiveSystem {
      * 选择目录 - 全息文件浏览器
      */
     async selectDirectory(type) {
-        this.log(`INITIALIZING ${type.toUpperCase()} DIRECTORY SCANNER...`, 'info');
+        this.log(`正在初始化${type === 'video' ? '视频' : '音频'}目录扫描器...`, 'info');
         
         try {
             // 模拟目录选择
@@ -163,11 +163,11 @@ class TikTokLiveSystem {
             if (type === 'video') {
                 document.getElementById('videoDir').value = mockDirectory;
                 this.videoFiles = this.scanMediaFiles(mockDirectory, 'video');
-                this.log(`VIDEO DIRECTORY MAPPED: ${this.videoFiles.length} FILES DETECTED`, 'success');
+                this.log(`视频目录已映射: 检测到${this.videoFiles.length}个文件`, 'success');
             } else if (type === 'audio') {
                 document.getElementById('audioDir').value = mockDirectory;
                 this.audioFiles = this.scanMediaFiles(mockDirectory, 'audio');
-                this.log(`AUDIO DIRECTORY MAPPED: ${this.audioFiles.length} FILES DETECTED`, 'success');
+                this.log(`音频目录已映射: 检测到${this.audioFiles.length}个文件`, 'success');
             }
             
         } catch (error) {
@@ -202,7 +202,7 @@ class TikTokLiveSystem {
         const modal = document.getElementById('productModal');
         modal.showModal();
         this.renderProductTable();
-        this.log('PRODUCT MANAGEMENT INTERFACE ACTIVATED', 'info');
+        this.log('商品管理界面已激活', 'info');
     }
 
     /**
@@ -212,7 +212,7 @@ class TikTokLiveSystem {
         const tbody = document.getElementById('productTableBody');
         
         if (this.productBindings.size === 0) {
-            tbody.innerHTML = '<tr><td colspan="5" class="text-center text-cyan-300">NO PRODUCT DATA AVAILABLE</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="5" class="text-center text-cyan-300">暂无商品数据</td></tr>';
             return;
         }
 
@@ -227,7 +227,7 @@ class TikTokLiveSystem {
                     <td>
                         <button class="btn btn-sm btn-error gap-1" onclick="tiktokSystem.removeProduct('${productId}')">
                             <i class="fas fa-trash"></i>
-                            DELETE
+                            删除
                         </button>
                     </td>
                 </tr>
@@ -242,7 +242,7 @@ class TikTokLiveSystem {
      */
     addProduct() {
         const productId = `PROD_${Date.now()}`;
-        const productName = prompt('ENTER PRODUCT NAME:');
+        const productName = prompt('请输入商品名称:');
         
         if (!productName) return;
         
@@ -255,7 +255,7 @@ class TikTokLiveSystem {
         
         this.updateProductCount();
         this.renderProductTable();
-        this.log(`PRODUCT ADDED: ${productName}`, 'success');
+        this.log(`商品已添加: ${productName}`, 'success');
     }
 
     /**
@@ -266,7 +266,7 @@ class TikTokLiveSystem {
             this.productBindings.delete(productId);
             this.updateProductCount();
             this.renderProductTable();
-            this.log(`PRODUCT DELETED: ${productId}`, 'warning');
+            this.log(`商品已删除: ${productId}`, 'warning');
         }
     }
 
@@ -275,22 +275,22 @@ class TikTokLiveSystem {
      */
     async startStreaming() {
         if (!this.isLoggedIn) {
-            this.log('LOGIN REQUIRED BEFORE STREAMING', 'error');
+            this.log('推流前需要先登录', 'error');
             return;
         }
         
         if (!this.currentStreamKey) {
-            this.log('STREAM KEY REQUIRED', 'error');
+            this.log('需要推流码', 'error');
             return;
         }
 
         if (this.videoFiles.length === 0) {
-            this.log('NO VIDEO FILES AVAILABLE FOR STREAMING', 'error');
+            this.log('没有可用的视频文件用于推流', 'error');
             return;
         }
 
-        this.log('INITIALIZING STREAMING PROTOCOL...', 'info');
-        this.log('CONNECTING TO TIKTOK LIVE SERVERS...', 'info');
+        this.log('正在初始化推流协议...', 'info');
+        this.log('正在连接到TikTok直播服务器...', 'info');
         
         try {
             // 模拟推流启动
@@ -302,12 +302,12 @@ class TikTokLiveSystem {
             // 开始播放队列
             this.startQueuePlayback();
             
-            this.log('STREAMING CONNECTION ESTABLISHED', 'success');
-            this.log('HOLOGRAPHIC BROADCAST ACTIVE', 'success');
+            this.log('推流连接已建立', 'success');
+            this.log('全息广播已激活', 'success');
             
         } catch (error) {
-            this.log('STREAMING INITIALIZATION FAILED', 'error');
-            this.log(`ERROR: ${error.message}`, 'error');
+            this.log('推流初始化失败', 'error');
+            this.log(`错误: ${error.message}`, 'error');
         }
     }
 
@@ -315,7 +315,7 @@ class TikTokLiveSystem {
      * 停止推流 - 安全断开
      */
     async stopStreaming() {
-        this.log('TERMINATING STREAMING CONNECTION...', 'warning');
+        this.log('正在终止推流连接...', 'warning');
         
         try {
             // 模拟推流停止
@@ -327,11 +327,11 @@ class TikTokLiveSystem {
             // 停止播放
             this.stopCurrentPlayback();
             
-            this.log('STREAMING CONNECTION TERMINATED', 'warning');
-            this.log('BROADCAST OFFLINE', 'info');
+            this.log('推流连接已终止', 'warning');
+            this.log('广播已离线', 'info');
             
         } catch (error) {
-            this.log('STREAMING TERMINATION FAILED', 'error');
+            this.log('推流终止失败', 'error');
         }
     }
 
@@ -342,24 +342,24 @@ class TikTokLiveSystem {
         const btn = document.getElementById('toggleDanmuBtn');
         
         if (!this.isStreaming) {
-            this.log('STREAMING REQUIRED FOR CHAT MONITORING', 'error');
+            this.log('聊天监听需要正在推流', 'error');
             return;
         }
         
         this.isDanmuListening = !this.isDanmuListening;
         
         if (this.isDanmuListening) {
-            btn.innerHTML = '<i class="fas fa-ear-deaf"></i> STOP MONITOR';
+            btn.innerHTML = '<i class="fas fa-ear-deaf"></i> 停止监听';
             btn.classList.remove('btn-outline');
             btn.classList.add('btn-success');
             this.startDanmuListening();
-            this.log('NEURAL CHAT MONITORING ACTIVATED', 'success');
+            this.log('神经聊天监听已激活', 'success');
         } else {
-            btn.innerHTML = '<i class="fas fa-ear-listen"></i> START MONITOR';
+            btn.innerHTML = '<i class="fas fa-ear-listen"></i> 开始监听';
             btn.classList.remove('btn-success');
             btn.classList.add('btn-outline');
             this.stopDanmuListening();
-            this.log('CHAT MONITORING DEACTIVATED', 'warning');
+            this.log('聊天监听已停用', 'warning');
         }
     }
 
@@ -368,7 +368,7 @@ class TikTokLiveSystem {
      */
     startDanmuListening() {
         const container = document.getElementById('danmuContainer');
-        container.innerHTML = '<p class="text-cyan-300 text-center mt-24 opacity-60">MONITORING CHAT FOR KEYWORDS...</p>';
+        container.innerHTML = '<p class="text-cyan-300 text-center mt-24 opacity-60">正在监听关键词...</p>';
         
         // 模拟弹幕接收
         this.danmuInterval = setInterval(() => {
@@ -390,10 +390,10 @@ class TikTokLiveSystem {
      * 模拟弹幕消息 - 全息聊天
      */
     simulateDanmuMessage() {
-        const users = ['CyberUser', 'NeonFan', 'HoloViewer', 'StreamStar', 'TechGuru'];
+        const users = ['赛博用户', '霓虹粉丝', '全息观众', '直播之星', '科技达人'];
         const messages = [
-            'COOL STREAM!', 'NICE PRODUCT!', 'HOW MUCH?', 'WHERE TO BUY?', 'RECOMMEND THIS!',
-            'GREAT QUALITY!', 'FAST SHIPPING?', 'ANY DISCOUNT?', 'LOVE THIS!', 'NEED ONE!'
+            '直播很棒!', '产品不错!', '多少钱?', '哪里买?', '推荐这个!',
+            '质量很好!', '发货快吗?', '有折扣吗?', '很喜欢!', '需要一个!'
         ];
         
         const user = users[Math.floor(Math.random() * users.length)];
@@ -455,7 +455,7 @@ class TikTokLiveSystem {
         const binding = this.productBindings.get(productId);
         if (!binding) return;
         
-        this.log(`KEYWORD TRIGGERED: ${keyword} -> PRODUCT: ${binding.name}`, 'info');
+        this.log(`关键词触发: ${keyword} -> 商品: ${binding.name}`, 'info');
         
         // 添加到自动队列
         if (binding.video) {
@@ -468,7 +468,7 @@ class TikTokLiveSystem {
             });
             
             this.updateQueueDisplay();
-            this.log(`AUTO QUEUE: ${binding.name} ADDED`, 'success');
+            this.log(`自动队列: ${binding.name} 已添加`, 'success');
         }
     }
 
@@ -508,8 +508,8 @@ class TikTokLiveSystem {
         this.currentPlaying = item;
         this.isPlayingUserRequest = isUserRequest;
         
-        const status = isUserRequest ? 'USER REQUEST' : 'AUTO PUSH';
-        this.log(`PLAYING: ${item.name} [${status}]`, 'info');
+        const status = isUserRequest ? '用户请求' : '自动推送';
+        this.log(`正在播放: ${item.name} [${status}]`, 'info');
         
         // 更新UI
         document.getElementById('currentFile').textContent = item.name;
@@ -519,7 +519,7 @@ class TikTokLiveSystem {
             this.currentPlaying = null;
             this.isPlayingUserRequest = false;
             document.getElementById('currentFile').textContent = 'NONE';
-            this.log(`PLAYBACK COMPLETED: ${item.name}`, 'success');
+            this.log(`播放完成: ${item.name}`, 'success');
         }, item.duration * 1000 || 30000);
         
         this.updateQueueDisplay();
@@ -538,7 +538,7 @@ class TikTokLiveSystem {
         this.isPlayingUserRequest = false;
         document.getElementById('currentFile').textContent = 'NONE';
         
-        this.log('PLAYBACK TERMINATED', 'warning');
+        this.log('播放已终止', 'warning');
     }
 
     /**
@@ -550,7 +550,7 @@ class TikTokLiveSystem {
         const autoCountEl = document.getElementById('autoQueueCount');
         
         if (this.autoQueue.length === 0) {
-            autoQueueEl.innerHTML = '<div class="opacity-60">NO AUTO CONTENT</div>';
+            autoQueueEl.innerHTML = '<div class="opacity-60">无自动内容</div>';
             autoCountEl.textContent = '0';
         } else {
             autoQueueEl.innerHTML = this.autoQueue.map(item => 
@@ -564,7 +564,7 @@ class TikTokLiveSystem {
         const userCountEl = document.getElementById('userQueueCount');
         
         if (this.userQueue.length === 0) {
-            userQueueEl.innerHTML = '<div class="opacity-60">NO USER REQUESTS</div>';
+            userQueueEl.innerHTML = '<div class="opacity-60">无用户请求</div>';
             userCountEl.textContent = '0';
         } else {
             userQueueEl.innerHTML = this.userQueue.map(item => 
@@ -600,15 +600,15 @@ class TikTokLiveSystem {
         const loginBtn = document.getElementById('loginBtn');
         
         if (this.isLoggedIn) {
-            loginStatus.textContent = 'ONLINE';
+            loginStatus.textContent = '在线';
             loginStatus.className = 'text-sm font-bold text-green-400 tracking-wider';
-            loginBtn.innerHTML = '<i class="fas fa-check"></i> LOGGED IN';
+            loginBtn.innerHTML = '<i class="fas fa-check"></i> 已登录';
             loginBtn.classList.remove('btn-info');
             loginBtn.classList.add('btn-success');
         } else {
-            loginStatus.textContent = 'OFFLINE';
+            loginStatus.textContent = '离线';
             loginStatus.className = 'text-sm font-bold text-red-400 tracking-wider';
-            loginBtn.innerHTML = '<i class="fas fa-qrcode"></i> SCAN QR';
+            loginBtn.innerHTML = '<i class="fas fa-qrcode"></i> 扫码登录';
             loginBtn.classList.remove('btn-success');
             loginBtn.classList.add('btn-info');
         }
@@ -634,15 +634,15 @@ class TikTokLiveSystem {
         const statusIndicator = document.getElementById('statusIndicator');
         
         if (this.isStreaming) {
-            statusText.textContent = 'STREAMING';
+            statusText.textContent = '推流中';
             statusText.className = 'text-lg font-bold text-green-400 tracking-wider';
             statusIndicator.className = 'w-4 h-4 bg-green-500 rounded-full status-indicator neon-border';
         } else if (this.isLoggedIn) {
-            statusText.textContent = 'ONLINE';
+            statusText.textContent = '在线';
             statusText.className = 'text-lg font-bold text-cyan-400 tracking-wider';
             statusIndicator.className = 'w-4 h-4 bg-cyan-500 rounded-full status-indicator neon-border';
         } else {
-            statusText.textContent = 'OFFLINE';
+            statusText.textContent = '离线';
             statusText.className = 'text-lg font-bold text-red-400 tracking-wider';
             statusIndicator.className = 'w-4 h-4 bg-red-500 rounded-full status-indicator neon-border';
         }
@@ -659,7 +659,7 @@ class TikTokLiveSystem {
         if (this.isStreaming) {
             startBtn.disabled = true;
             stopBtn.disabled = false;
-            streamStatus.textContent = 'LIVE';
+            streamStatus.textContent = '直播中';
             streamStatus.className = 'text-sm font-bold text-green-400 tracking-wider';
             
             // 添加全息动画
@@ -668,7 +668,7 @@ class TikTokLiveSystem {
         } else {
             startBtn.disabled = false;
             stopBtn.disabled = true;
-            streamStatus.textContent = 'OFFLINE';
+            streamStatus.textContent = '离线';
             streamStatus.className = 'text-sm font-bold text-red-400 tracking-wider';
             
             startBtn.classList.remove('opacity-50');
@@ -701,9 +701,9 @@ class TikTokLiveSystem {
                 // 配置数据
             };
             localStorage.setItem('tiktokCyberConfig', JSON.stringify(config));
-            this.log('CONFIGURATION SAVED', 'success');
+            this.log('配置已保存', 'success');
         } catch (error) {
-            this.log('CONFIGURATION SAVE FAILED', 'error');
+            this.log('配置保存失败', 'error');
         }
     }
 
@@ -712,8 +712,8 @@ class TikTokLiveSystem {
      */
     clearLogs() {
         const container = document.getElementById('logContainer');
-        container.innerHTML = '<div class="text-green-400">[SYSTEM] TERMINAL CLEARED</div>';
-        this.log('TERMINAL CLEARED', 'warning');
+        container.innerHTML = '<div class="text-green-400">[系统] 终端已清空</div>';
+        this.log('终端已清空', 'warning');
     }
 
     /**
@@ -732,7 +732,7 @@ class TikTokLiveSystem {
         a.click();
         URL.revokeObjectURL(url);
         
-        this.log('LOGS EXPORTED TO CYBER_FILE', 'success');
+        this.log('日志已导出到赛博文件', 'success');
     }
 
     /**
@@ -744,7 +744,7 @@ class TikTokLiveSystem {
                 if (Math.random() > 0.1) { // 90% 成功率
                     resolve({ success: true });
                 } else {
-                    reject(new Error('QUANTUM COMMUNICATION FAILURE'));
+                    reject(new Error('量子通信失败'));
                 }
             }, delay);
         });
@@ -765,10 +765,10 @@ class TikTokLiveSystem {
         };
         
         const prefixes = {
-            info: '[INFO]',
-            success: '[SUCCESS]',
-            warning: '[WARNING]',
-            error: '[ERROR]'
+            info: '[信息]',
+            success: '[成功]',
+            warning: '[警告]',
+            error: '[错误]'
         };
         
         const logEntry = document.createElement('div');
