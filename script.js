@@ -11,6 +11,15 @@ class TikTokLiveHelper {
 
     async init() {
         this.bindEvents();
+        
+        // 首先检查用户是否已登录系统
+        const isSystemLoggedIn = await this.checkSystemAuth();
+        if (!isSystemLoggedIn) {
+            // 未登录系统，跳转到登录页面
+            window.location.href = 'login.html';
+            return;
+        }
+        
         await this.checkLoginStatus();
         this.addLog('系统', 'TikTok直播助手初始化完成', 'success');
     }
@@ -184,10 +193,27 @@ class TikTokLiveHelper {
             this.addLog('登录', '正在验证TikTok账号...', 'info');
             
             try {
+                // 将cookie字符串转换为JSON格式
+                let cookieJson = {};
+                const cookieParts = cookieData.split(';');
+                for (let part of cookieParts) {
+                    const trimmedPart = part.trim();
+                    if (trimmedPart) {
+                        const equalIndex = trimmedPart.indexOf('=');
+                        if (equalIndex > 0) {
+                            const name = trimmedPart.substring(0, equalIndex).trim();
+                            const value = trimmedPart.substring(equalIndex + 1).trim();
+                            if (name && value) {
+                                cookieJson[name] = value;
+                            }
+                        }
+                    }
+                }
+                
                 // 尝试调用后端TikTok认证API
                 const response = await api.addTikTokAccount({
                     username: username.trim(),
-                    cookie: cookieData,
+                    cookie_data: JSON.stringify(cookieJson),
                     platform: 'tiktok'
                 });
                 
@@ -231,6 +257,16 @@ class TikTokLiveHelper {
         } catch (error) {
             this.addLog('登录', `处理Cookie失败: ${error.message}`, 'error');
             this.showNotification('登录失败', 'Cookie格式错误，请重新获取', 'error');
+        }
+    }
+
+    // 检查系统认证状态
+    async checkSystemAuth() {
+        try {
+            const response = await api.getUserInfo();
+            return response && response.user;
+        } catch (error) {
+            return false;
         }
     }
 

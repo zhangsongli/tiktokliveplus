@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户登录 - TikTok直播助手</title>
+    
+    <!-- TailwindCSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- DaisyUI -->
+    <link href="https://cdn.bootcdn.net/ajax/libs/daisyui/4.12.10/full.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #0066cc;
+            --primary-hover: #0052a3;
+            --background: #ffffff;
+            --surface: #f8fafc;
+            --text: #1e293b;
+            --text-secondary: #64748b;
+            --border: #e2e8f0;
+        }
+        
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --background: #0f172a;
+                --surface: #1e293b;
+                --text: #f1f5f9;
+                --text-secondary: #94a3b8;
+                --border: #334155;
+            }
+        }
+        
+        body {
+            background-color: var(--background);
+            color: var(--text);
+        }
+        
+        .card {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            border-color: var(--primary-hover);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center">
+    <div class="container mx-auto px-4 max-w-md">
+        <div class="card p-8">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 bg-blue-600 rounded-lg flex items-center justify-center mx-auto mb-4">
+                    <i class="fab fa-tiktok text-white text-2xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold">TikTok直播助手</h1>
+                <p class="text-gray-500">用户登录</p>
+            </div>
+            
+            <form id="loginForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-2">用户名或邮箱</label>
+                    <input type="text" id="username" class="input input-bordered w-full" 
+                           placeholder="请输入用户名或邮箱" required>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium mb-2">密码</label>
+                    <input type="password" id="password" class="input input-bordered w-full" 
+                           placeholder="请输入密码" required>
+                </div>
+                
+                <div class="flex items-center justify-between">
+                    <label class="flex items-center">
+                        <input type="checkbox" id="remember" class="checkbox checkbox-sm">
+                        <span class="ml-2 text-sm">记住我</span>
+                    </label>
+                    <a href="#" class="text-sm text-blue-600 hover:text-blue-800">忘记密码？</a>
+                </div>
+                
+                <button type="submit" class="btn btn-primary w-full gap-2">
+                    <i class="fas fa-sign-in-alt"></i>
+                    登录
+                </button>
+            </form>
+            
+            <div class="mt-6 text-center">
+                <p class="text-sm text-gray-500">
+                    还没有账号？ 
+                    <a href="#" id="registerLink" class="text-blue-600 hover:text-blue-800">立即注册</a>
+                </p>
+            </div>
+            
+            <div id="errorMessage" class="mt-4 p-3 bg-red-100 text-red-700 rounded-lg hidden">
+                <i class="fas fa-exclamation-circle mr-2"></i>
+                <span id="errorText"></span>
+            </div>
+        </div>
+        
+        <div class="text-center mt-6">
+            <p class="text-sm text-gray-500">© 2024 TikTok直播助手</p>
+        </div>
+    </div>
+
+    <script src="frontend/js/api-client.js"></script>
+    <script>
+        class LoginManager {
+            constructor() {
+                this.init();
+            }
+
+            init() {
+                this.bindEvents();
+                this.checkAuthStatus();
+            }
+
+            bindEvents() {
+                document.getElementById('loginForm').addEventListener('submit', (e) => this.handleLogin(e));
+                document.getElementById('registerLink').addEventListener('click', (e) => this.showRegister(e));
+            }
+
+            async checkAuthStatus() {
+                try {
+                    const response = await api.getUserInfo();
+                    if (response.user) {
+                        // 已登录，跳转到主页面
+                        window.location.href = 'index.html';
+                    }
+                } catch (error) {
+                    // 未登录，继续显示登录页面
+                    console.log('用户未登录');
+                }
+            }
+
+            async handleLogin(e) {
+                e.preventDefault();
+                
+                const username = document.getElementById('username').value.trim();
+                const password = document.getElementById('password').value;
+                const remember = document.getElementById('remember').checked;
+
+                if (!username || !password) {
+                    this.showError('请填写用户名和密码');
+                    return;
+                }
+
+                try {
+                    const response = await api.login(username, password);
+                    
+                    if (response.user) {
+                        // 登录成功
+                        this.showSuccess('登录成功，正在跳转...');
+                        
+                        // 保存用户信息
+                        localStorage.setItem('user', JSON.stringify(response.user));
+                        
+                        setTimeout(() => {
+                            window.location.href = 'index.html';
+                        }, 1000);
+                    }
+                } catch (error) {
+                    this.showError(error.message || '登录失败，请检查用户名和密码');
+                }
+            }
+
+            showRegister(e) {
+                e.preventDefault();
+                alert('注册功能开发中，请使用测试账号登录：\n用户名：admin\n密码：123456');
+            }
+
+            showError(message) {
+                const errorDiv = document.getElementById('errorMessage');
+                const errorText = document.getElementById('errorText');
+                errorText.textContent = message;
+                errorDiv.classList.remove('hidden');
+                
+                setTimeout(() => {
+                    errorDiv.classList.add('hidden');
+                }, 5000);
+            }
+
+            showSuccess(message) {
+                const errorDiv = document.getElementById('errorMessage');
+                const errorText = document.getElementById('errorText');
+                errorText.textContent = message;
+                errorDiv.className = 'mt-4 p-3 bg-green-100 text-green-700 rounded-lg';
+                errorDiv.classList.remove('hidden');
+            }
+        }
+
+        // 初始化登录管理器
+        document.addEventListener('DOMContentLoaded', () => {
+            new LoginManager();
+        });
+    </script>
+</body>
+</html>

@@ -10,7 +10,7 @@ import requests
 from datetime import datetime
 from models.database import db, LiveSession, MediaFile, SystemLog
 from utils.logger import log_action
-from utils.tiktok_api import TikTokAPI
+from utils.tiktok_api import TikTokAPIClient as TikTokAPI
 import os
 import signal
 

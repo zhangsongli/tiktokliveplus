@@ -49,7 +49,7 @@ def setup_logger(app):
     
     return app.logger
 
-def log_action(user_id, module, action, description, level='info', details=None):
+def log_action(user_id, module, action, message, level='info', details=None):
     """
     记录系统操作日志
     
@@ -57,7 +57,7 @@ def log_action(user_id, module, action, description, level='info', details=None)
         user_id: 用户ID
         module: 模块名称
         action: 操作名称
-        description: 操作描述
+        message: 操作描述
         level: 日志级别 (info, warning, error, debug)
         details: 详细信息
     """
@@ -67,7 +67,7 @@ def log_action(user_id, module, action, description, level='info', details=None)
             user_id=user_id,
             module=module,
             action=action,
-            description=description,
+            message=message,
             level=level,
             details=json.dumps(details) if details else None,
             ip_address=None,  # 可以从请求上下文中获取
@@ -126,7 +126,7 @@ def get_system_logs(user_id=None, module=None, action=None, level=None, limit=10
         'user_id': log.user_id,
         'module': log.module,
         'action': log.action,
-        'description': log.description,
+        'message': log.message,
         'level': log.level,
         'details': json.loads(log.details) if log.details else None,
         'ip_address': log.ip_address,
@@ -142,6 +142,7 @@ def clear_old_logs(days=30):
         days: 保留天数
     """
     try:
+        from datetime import timedelta
         cutoff_date = datetime.now() - timedelta(days=days)
         deleted_count = SystemLog.query.filter(
             SystemLog.created_at < cutoff_date

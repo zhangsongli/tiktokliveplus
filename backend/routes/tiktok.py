@@ -90,7 +90,7 @@ def add_account():
             cookie_dict = json.loads(cookie_data)
             if not isinstance(cookie_dict, dict):
                 raise ValueError("Cookie必须是JSON对象格式")
-            account.cookies = cookie_data
+            # 验证通过，cookie_data已经是有效的JSON格式
         except json.JSONDecodeError:
             return jsonify({'error': 'Cookie格式错误，必须是有效的JSON格式'}), 400
         
