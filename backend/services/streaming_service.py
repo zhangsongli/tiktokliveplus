@@ -8,7 +8,7 @@ import subprocess
 import json
 import requests
 from datetime import datetime
-from models.database import db, LiveStream, MediaFile, SystemLog
+from models.database import db, LiveSession, MediaFile, SystemLog
 from utils.logger import log_action
 from utils.tiktok_api import TikTokAPI
 import os
@@ -145,19 +145,19 @@ class StreamingService:
             user_id = stream_data['user_id']
             
             # 创建直播记录
-            live_stream = LiveStream(
+            live_session = LiveSession(
                 user_id=user_id,
-                account_id=None,  # TODO: 关联TikTok账号
-                media_file_id=media_file.id,
+                tiktok_account_id=None,  # TODO: 关联TikTok账号
+                title=f"直播: {media_file.filename}",
                 stream_key=stream_data['stream_key'],
-                server_url=stream_data['server_url'],
+                rtmp_url=stream_data['server_url'],
                 status='streaming',
                 start_time=datetime.now()
             )
-            db.session.add(live_stream)
+            db.session.add(live_session)
             db.session.commit()
             
-            stream_data['live_stream_id'] = live_stream.id
+            stream_data['live_session_id'] = live_session.id
             stream_data['start_time'] = datetime.now()
             
             log_action(user_id, 'streaming', 'stream_started', f'开始推流: {media_file.filename}')
@@ -178,7 +178,7 @@ class StreamingService:
             )
             
             # 监控推流状态
-            self._monitor_streaming(live_stream)
+            self._monitor_streaming(live_session)
             
         except Exception as e:
             log_action(user_id, 'streaming', 'stream_start_error', f'推流启动失败: {str(e)}', 'error')

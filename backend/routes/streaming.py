@@ -3,7 +3,7 @@
 包括推流控制、队列管理、弹幕监听等功能
 """
 from flask import Blueprint, request, jsonify, session
-from models.database import db, LiveStream, MediaFile, SystemLog
+from models.database import db, LiveSession, MediaFile, SystemLog
 from services.streaming_service import StreamingService
 from utils.logger import log_action
 import json
@@ -111,19 +111,19 @@ def get_streaming_queue():
             return jsonify({'error': '未登录'}), 401
             
         # 获取当前用户的推流队列
-        streams = LiveStream.query.filter_by(user_id=user_id).order_by(LiveStream.created_at.desc()).limit(10).all()
+        streams = LiveSession.query.filter_by(user_id=user_id).order_by(LiveSession.created_at.desc()).limit(10).all()
         
         queue_data = []
         for stream in streams:
             queue_data.append({
                 'id': stream.id,
-                'account_name': stream.account.name if stream.account else '未知账号',
-                'media_filename': stream.media_file.filename if stream.media_file else '未知文件',
+                'account_name': stream.tiktok_account.display_name if stream.tiktok_account else '未知账号',
+                'media_filename': '未知文件',  # 需要根据实际关联获取
                 'status': stream.status,
                 'start_time': stream.start_time.isoformat() if stream.start_time else None,
                 'end_time': stream.end_time.isoformat() if stream.end_time else None,
                 'duration': stream.duration,
-                'viewers': stream.viewers,
+                'viewers': stream.viewer_count,
                 'created_at': stream.created_at.isoformat()
             })
             

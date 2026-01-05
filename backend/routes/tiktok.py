@@ -3,7 +3,7 @@ TikTok相关API路由
 包括账号管理、推流码获取、直播控制等功能
 """
 from flask import Blueprint, request, jsonify, session
-from models.database import db, TikTokAccount, LiveStream, MediaFile, SystemLog
+from models.database import db, TikTokAccount, LiveSession, MediaFile, SystemLog
 from datetime import datetime
 import uuid
 import requests
@@ -49,10 +49,13 @@ def get_accounts():
             account_list.append({
                 'id': account.id,
                 'username': account.username,
-                'nickname': account.nickname,
-                'avatar_url': account.avatar_url,
+                'display_name': account.display_name,
+                'cookies': account.cookies,
+                'is_logged_in': account.is_logged_in,
                 'is_active': account.is_active,
-                'cookie_data': account.cookie_data,
+                'status': account.status,
+                'followers_count': account.followers_count,
+                'following_count': account.following_count,
                 'created_at': account.created_at.isoformat(),
                 'updated_at': account.updated_at.isoformat()
             })
@@ -87,6 +90,7 @@ def add_account():
             cookie_dict = json.loads(cookie_data)
             if not isinstance(cookie_dict, dict):
                 raise ValueError("Cookie必须是JSON对象格式")
+            account.cookies = cookie_data
         except json.JSONDecodeError:
             return jsonify({'error': 'Cookie格式错误，必须是有效的JSON格式'}), 400
         
@@ -104,7 +108,7 @@ def add_account():
         account = TikTokAccount(
             user_id=user_id,
             username=username,
-            cookie_data=cookie_data,
+            cookies=cookie_data,
             is_active=True
         )
         db.session.add(account)
@@ -117,7 +121,10 @@ def add_account():
             'account': {
                 'id': account.id,
                 'username': account.username,
+                'display_name': account.display_name,
                 'is_active': account.is_active,
+                'is_logged_in': account.is_logged_in,
+                'status': account.status,
                 'created_at': account.created_at.isoformat()
             }
         }), 201
@@ -154,7 +161,7 @@ def update_account(account_id):
                     cookie_dict = json.loads(cookie_data)
                     if not isinstance(cookie_dict, dict):
                         raise ValueError("Cookie必须是JSON对象格式")
-                    account.cookie_data = cookie_data
+                    account.cookies = cookie_data
                 except json.JSONDecodeError:
                     return jsonify({'error': 'Cookie格式错误'}), 400
         
@@ -172,7 +179,10 @@ def update_account(account_id):
             'account': {
                 'id': account.id,
                 'username': account.username,
+                'display_name': account.display_name,
                 'is_active': account.is_active,
+                'is_logged_in': account.is_logged_in,
+                'status': account.status,
                 'updated_at': account.updated_at.isoformat()
             }
         }), 200
@@ -295,8 +305,8 @@ def start_live_stream(account_id):
             return jsonify({'error': '媒体文件不存在'}), 404
         
         # 检查是否已有进行中的直播
-        active_stream = LiveStream.query.filter_by(
-            account_id=account_id,
+        active_stream = LiveSession.query.filter_by(
+            tiktok_account_id=account_id,
             status='active'
         ).first()
         
@@ -307,9 +317,9 @@ def start_live_stream(account_id):
         stream_key = f"rtmp://live-push.tiktok.com/live/{uuid.uuid4().hex[:16]}"
         
         # 创建直播记录
-        live_stream = LiveStream(
+        live_stream = LiveSession(
             user_id=user_id,
-            account_id=account_id,
+            tiktok_account_id=account_id,
             title=title,
             stream_key=stream_key,
             media_file_id=media_file_id,
@@ -348,8 +358,8 @@ def stop_live_stream(account_id):
     
     try:
         # 查找进行中的直播
-        live_stream = LiveStream.query.filter_by(
-            account_id=account_id,
+        live_stream = LiveSession.query.filter_by(
+            tiktok_account_id=account_id,
             status='active'
         ).first()
         
@@ -358,7 +368,7 @@ def stop_live_stream(account_id):
         
         # 更新直播状态
         live_stream.status = 'ended'
-        live_stream.ended_at = datetime.utcnow()
+        live_stream.end_time = datetime.utcnow()
         db.session.commit()
         
         log_action(user_id, 'tiktok', 'stop_live', f'停止直播: {live_stream.title}')
@@ -369,7 +379,7 @@ def stop_live_stream(account_id):
                 'id': live_stream.id,
                 'title': live_stream.title,
                 'status': live_stream.status,
-                'duration': (live_stream.ended_at - live_stream.created_at).total_seconds()
+                'duration': (live_stream.end_time - live_stream.created_at).total_seconds()
             }
         }), 200
         
@@ -393,7 +403,7 @@ def get_live_streams():
         account_id = request.args.get('account_id')
         
         # 构建查询
-        query = LiveStream.query.filter_by(user_id=user_id)
+        query = LiveSession.query.filter_by(user_id=user_id)
         
         if status:
             query = query.filter_by(status=status)
@@ -414,12 +424,12 @@ def get_live_streams():
                 'stream_key': stream.stream_key,
                 'status': stream.status,
                 'created_at': stream.created_at.isoformat(),
-                'ended_at': stream.ended_at.isoformat() if stream.ended_at else None,
+                'ended_at': stream.end_time.isoformat() if stream.end_time else None,
                 'account': {
-                    'id': stream.account.id,
-                    'username': stream.account.username,
-                    'nickname': stream.account.nickname
-                },
+                    'id': stream.tiktok_account.id,
+                    'username': stream.tiktok_account.username,
+                    'nickname': stream.tiktok_account.display_name
+                } if stream.tiktok_account else None,
                 'media_file': {
                     'id': stream.media_file.id,
                     'filename': stream.media_file.filename,

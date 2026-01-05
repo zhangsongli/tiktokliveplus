@@ -1,15 +1,17 @@
-// TikTok直播助手 - 简洁版本
+// TikTok直播助手 - API集成版本
 class TikTokLiveHelper {
     constructor() {
         this.isLoggedIn = false;
         this.isStreaming = false;
         this.currentStreamKey = '';
         this.logs = [];
+        this.currentUser = null;
         this.init();
     }
 
-    init() {
+    async init() {
         this.bindEvents();
+        await this.checkLoginStatus();
         this.addLog('系统', 'TikTok直播助手初始化完成', 'success');
     }
 
@@ -55,8 +57,8 @@ class TikTokLiveHelper {
         }, 3000);
     }
 
-    // 获取推流码 - 跳转到用户直播页面
-    getStreamKey() {
+    // 获取推流码 - 支持后端API获取
+    async getStreamKey() {
         const username = document.getElementById('tiktokUsername').value.trim();
         const deviceId = document.getElementById('deviceId').value.trim();
         
@@ -72,7 +74,35 @@ class TikTokLiveHelper {
             return;
         }
         
-        this.addLog('推流码', `正在获取推流码，跳转到 @${username} 的直播页面...`, 'info');
+        // 检查是否已登录
+        if (!this.isLoggedIn) {
+            this.addLog('推流码', '请先完成TikTok登录', 'error');
+            alert('请先完成TikTok登录');
+            return;
+        }
+        
+        this.addLog('推流码', `正在获取推流码...`, 'info');
+        
+        try {
+            // 尝试使用后端API获取推流码
+            const accountId = localStorage.getItem('tiktok_account_id');
+            if (accountId) {
+                const response = await api.getStreamKey(accountId);
+                
+                if (response.stream_key) {
+                    this.currentStreamKey = response.stream_key;
+                    document.getElementById('streamKey').value = response.stream_key;
+                    this.addLog('推流码', '推流码获取成功（后端API）', 'success');
+                    this.addLog('推流码', `推流码: ${response.stream_key.substring(0, 20)}...`, 'info');
+                    return;
+                }
+            }
+        } catch (apiError) {
+            this.addLog('推流码', '后端API获取失败，使用手动模式', 'warning');
+        }
+        
+        // 回退到手动模式
+        this.addLog('推流码', `正在跳转到 @${username} 的直播页面...`, 'info');
         
         // 构建直播页面URL - 符合用户要求的格式
         const livePageUrl = `https://www.tiktok.com/@${username}/live`;
@@ -126,8 +156,8 @@ class TikTokLiveHelper {
         this.addLog('推流码', `推流码: ${streamKey.substring(0, 20)}...`, 'info');
     }
 
-    // 处理Cookie输入
-    handleCookieInput(cookieData) {
+    // 处理Cookie输入 - 调用后端API进行认证
+    async handleCookieInput(cookieData) {
         try {
             // 解析Cookie获取用户名
             let username = '';
@@ -150,20 +180,53 @@ class TikTokLiveHelper {
                 }
             }
             
-            // 保存到本地存储
-            localStorage.setItem('tiktok_username', username.trim());
-            localStorage.setItem('tiktok_cookie', cookieData);
+            // 调用后端API进行TikTok认证
+            this.addLog('登录', '正在验证TikTok账号...', 'info');
             
-            // 更新UI
-            document.getElementById('tiktokUsername').value = username.trim();
-            document.getElementById('loginStatus').textContent = '已登录';
-            document.getElementById('loginStatus').className = 'text-sm font-medium text-green-600';
-            
-            this.isLoggedIn = true;
-            this.updateSystemStatus('在线', 'success');
-            this.addLog('登录', `TikTok账号 @${username.trim()} 登录成功`, 'success');
-            
-            this.showNotification('成功', 'TikTok登录成功', 'success');
+            try {
+                // 尝试调用后端TikTok认证API
+                const response = await api.addTikTokAccount({
+                    username: username.trim(),
+                    cookie: cookieData,
+                    platform: 'tiktok'
+                });
+                
+                // 保存认证信息
+                localStorage.setItem('tiktok_username', username.trim());
+                localStorage.setItem('tiktok_cookie', cookieData);
+                localStorage.setItem('tiktok_account_id', response.account_id);
+                
+                // 更新UI
+                document.getElementById('tiktokUsername').value = username.trim();
+                document.getElementById('loginStatus').textContent = '已登录';
+                document.getElementById('loginStatus').className = 'text-sm font-medium text-green-600';
+                
+                this.isLoggedIn = true;
+                this.currentUser = { username: username.trim(), accountId: response.account_id };
+                this.updateSystemStatus('在线', 'success');
+                this.addLog('登录', `TikTok账号 @${username.trim()} 登录成功`, 'success');
+                
+                this.showNotification('成功', 'TikTok登录成功', 'success');
+                
+            } catch (apiError) {
+                // 如果后端API不可用，回退到本地存储模式
+                this.addLog('登录', '后端API不可用，使用本地存储模式', 'warning');
+                
+                // 保存到本地存储
+                localStorage.setItem('tiktok_username', username.trim());
+                localStorage.setItem('tiktok_cookie', cookieData);
+                
+                // 更新UI
+                document.getElementById('tiktokUsername').value = username.trim();
+                document.getElementById('loginStatus').textContent = '已登录';
+                document.getElementById('loginStatus').className = 'text-sm font-medium text-green-600';
+                
+                this.isLoggedIn = true;
+                this.updateSystemStatus('在线', 'success');
+                this.addLog('登录', `TikTok账号 @${username.trim()} 登录成功（本地模式）`, 'success');
+                
+                this.showNotification('成功', 'TikTok登录成功', 'success');
+            }
             
         } catch (error) {
             this.addLog('登录', `处理Cookie失败: ${error.message}`, 'error');
@@ -171,22 +234,54 @@ class TikTokLiveHelper {
         }
     }
 
-    // 检查登录状态
-    checkLoginStatus() {
-        // 检查本地存储
+    // 检查登录状态 - 支持后端验证
+    async checkLoginStatus() {
+        try {
+            // 首先尝试调用后端API检查认证状态
+            const response = await api.getTikTokAccounts();
+            
+            if (response.accounts && response.accounts.length > 0) {
+                // 后端有认证的账号
+                const account = response.accounts[0];
+                this.isLoggedIn = true;
+                this.currentUser = { username: account.username, accountId: account.id };
+                
+                document.getElementById('tiktokUsername').value = account.username;
+                document.getElementById('loginStatus').textContent = '已登录';
+                document.getElementById('loginStatus').className = 'text-sm font-medium text-green-600';
+                
+                this.updateSystemStatus('在线', 'success');
+                this.addLog('登录', `TikTok账号 @${account.username} 已登录（后端验证）`, 'success');
+                
+                // 同步本地存储
+                localStorage.setItem('tiktok_username', account.username);
+                localStorage.setItem('tiktok_account_id', account.id);
+                
+                return;
+            }
+        } catch (apiError) {
+            // 后端API不可用，回退到本地存储检查
+            this.addLog('登录', '后端API不可用，使用本地存储验证', 'warning');
+        }
+        
+        // 检查本地存储（回退方案）
         const savedUsername = localStorage.getItem('tiktok_username');
         const savedCookie = localStorage.getItem('tiktok_cookie');
         
         if (savedUsername && savedCookie) {
             this.isLoggedIn = true;
+            this.currentUser = { username: savedUsername };
+            
             document.getElementById('tiktokUsername').value = savedUsername;
             document.getElementById('loginStatus').textContent = '已登录';
             document.getElementById('loginStatus').className = 'text-sm font-medium text-green-600';
             
             this.updateSystemStatus('在线', 'success');
-            this.addLog('登录', `TikTok账号 @${savedUsername} 已登录`, 'success');
+            this.addLog('登录', `TikTok账号 @${savedUsername} 已登录（本地验证）`, 'success');
         } else {
             this.isLoggedIn = false;
+            this.currentUser = null;
+            
             document.getElementById('loginStatus').textContent = '未登录';
             document.getElementById('loginStatus').className = 'text-sm font-medium text-red-600';
             
@@ -335,6 +430,62 @@ class TikTokLiveHelper {
         URL.revokeObjectURL(url);
         
         this.addLog('系统', '日志已导出', 'success');
+    }
+
+    // 显示通知
+    showNotification(title, message, type = 'info') {
+        // 创建通知元素
+        const notification = document.createElement('div');
+        notification.className = `fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg max-w-sm transform transition-all duration-300 translate-x-full`;
+        
+        let bgColor = 'bg-blue-500';
+        let icon = 'fa-info-circle';
+        
+        switch (type) {
+            case 'success':
+                bgColor = 'bg-green-500';
+                icon = 'fa-check-circle';
+                break;
+            case 'error':
+                bgColor = 'bg-red-500';
+                icon = 'fa-exclamation-circle';
+                break;
+            case 'warning':
+                bgColor = 'bg-yellow-500';
+                icon = 'fa-exclamation-triangle';
+                break;
+        }
+        
+        notification.className += ` ${bgColor} text-white`;
+        notification.innerHTML = `
+            <div class="flex items-center">
+                <i class="fas ${icon} mr-2"></i>
+                <div>
+                    <div class="font-semibold">${title}</div>
+                    <div class="text-sm opacity-90">${message}</div>
+                </div>
+                <button class="ml-4 text-white hover:text-gray-200" onclick="this.parentElement.parentElement.remove()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        `;
+        
+        document.body.appendChild(notification);
+        
+        // 显示动画
+        setTimeout(() => {
+            notification.classList.remove('translate-x-full');
+        }, 100);
+        
+        // 自动隐藏
+        setTimeout(() => {
+            notification.classList.add('translate-x-full');
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.remove();
+                }
+            }, 300);
+        }, 5000);
     }
 }
 
