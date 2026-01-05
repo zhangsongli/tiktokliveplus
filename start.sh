@@ -12,8 +12,8 @@ if ! command -v python3 &> /dev/null; then
 fi
 
 # 检查端口是否被占用
-if lsof -Pi :5000 -sTCP:LISTEN -t >/dev/null ; then
-    echo "❌ 端口5000已被占用，请检查其他服务"
+if lsof -Pi :5001 -sTCP:LISTEN -t >/dev/null ; then
+    echo "❌ 端口5001已被占用，请检查其他服务"
     exit 1
 fi
 
@@ -29,7 +29,7 @@ mkdir -p uploads
 
 # 启动后端服务
 echo "🚀 启动后端API服务..."
-nohup python3 start.py --host 0.0.0.0 --port 5000 > ../logs/backend.log 2>&1 &
+nohup python3 start.py --host 0.0.0.0 --port 5001 > ../logs/backend.log 2>&1 &
 
 BACKEND_PID=$!
 echo $BACKEND_PID > ../logs/backend.pid
@@ -39,7 +39,7 @@ echo "⏳ 等待服务启动..."
 sleep 5
 
 # 检查服务是否启动成功
-if curl -f http://localhost:5000/api/health >/dev/null 2>&1; then
+if curl -f http://localhost:5001/api/health >/dev/null 2>&1; then
     echo "✅ 后端API服务启动成功"
 else
     echo "❌ 后端API服务启动失败"
@@ -58,7 +58,7 @@ fi
 
 echo ""
 echo "🎉 TikTok无人直播系统启动完成！"
-echo "📊 后端API: http://localhost:5000"
+echo "📊 后端API: http://localhost:5001"
 echo "🌐 前端界面: http://localhost:8080"
 echo ""
 echo "📋 查看日志:"

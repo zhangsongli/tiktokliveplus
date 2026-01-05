@@ -111,7 +111,7 @@ if __name__ == '__main__':
     streaming_service.start()
     
     # 运行应用
-    port = int(os.environ.get('PORT', 5000))
+    port = int(os.environ.get('PORT', 5001))
     debug = os.environ.get('FLASK_ENV') == 'development'
     
     app.logger.info(f'启动TikTok无人直播系统，端口: {port}')

@@ -1,4 +1,4 @@
-run = "./run.sh"
+run = "./start.sh"
 is_gui = false
 is_resident = true
 is_html = false
