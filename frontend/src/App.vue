@@ -15,7 +15,7 @@
             </div>
           </div>
 
-          <!-- 导航菜单 -->
+          <!-- 桌面导航菜单 -->
           <div class="hidden md:flex items-center space-x-6">
             <router-link 
               v-for="item in navItems" 
@@ -60,9 +60,46 @@
                 </el-dropdown-menu>
               </template>
             </el-dropdown>
+
+            <!-- 移动端菜单按钮 -->
+            <button 
+              @click="toggleMobileMenu"
+              class="md:hidden p-2 rounded-lg hover:bg-background-hover transition-colors"
+            >
+              <i class="fas fa-bars text-lg"></i>
+            </button>
           </div>
         </div>
       </div>
+
+      <!-- 移动端导航菜单 -->
+      <transition name="slide-down">
+        <div v-if="isMobileMenuOpen" class="md:hidden bg-surface border-t border-border">
+          <div class="container mx-auto px-4 py-4">
+            <div class="space-y-2">
+              <router-link 
+                v-for="item in navItems" 
+                :key="item.path"
+                :to="item.path"
+                @click="closeMobileMenu"
+                class="flex items-center space-x-3 p-3 rounded-lg transition-colors hover:bg-background-hover"
+                :class="{ 'bg-primary text-primary-foreground': $route.path === item.path }"
+              >
+                <i :class="item.icon" class="w-5 text-center"></i>
+                <span>{{ item.name }}</span>
+              </router-link>
+            </div>
+            
+            <!-- 移动端系统状态 -->
+            <div class="mt-4 pt-4 border-t border-border">
+              <div class="flex items-center space-x-2 p-3">
+                <div class="w-2 h-2 rounded-full" :class="statusColor"></div>
+                <span class="text-sm">{{ systemStatus }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </transition>
     </nav>
 
     <!-- 主要内容区域 -->
@@ -87,7 +124,7 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useUserStore, useSystemStore } from './stores'
@@ -95,6 +132,71 @@ import { useUserStore, useSystemStore } from './stores'
 const router = useRouter()
 const userStore = useUserStore()
 const systemStore = useSystemStore()
+
+// 移动端菜单状态
+const isMobileMenuOpen = ref(false)
+
+// 触摸手势支持
+let touchStartX = 0
+let touchEndX = 0
+
+// 移动端菜单控制
+const toggleMobileMenu = () => {
+  isMobileMenuOpen.value = !isMobileMenuOpen.value
+}
+
+const closeMobileMenu = () => {
+  isMobileMenuOpen.value = false
+}
+
+// 触摸手势处理
+const handleTouchStart = (e) => {
+  touchStartX = e.changedTouches[0].screenX
+}
+
+const handleTouchEnd = (e) => {
+  touchEndX = e.changedTouches[0].screenX
+  handleSwipeGesture()
+}
+
+const handleSwipeGesture = () => {
+  const swipeThreshold = 50
+  const diff = touchStartX - touchEndX
+  
+  // 右滑打开菜单
+  if (diff < -swipeThreshold && touchStartX < 50) {
+    isMobileMenuOpen.value = true
+  }
+  // 左滑关闭菜单
+  else if (diff > swipeThreshold && isMobileMenuOpen.value) {
+    isMobileMenuOpen.value = false
+  }
+}
+
+// 点击外部关闭菜单
+const handleClickOutside = (e) => {
+  if (isMobileMenuOpen.value && !e.target.closest('nav')) {
+    isMobileMenuOpen.value = false
+  }
+}
+
+// 路由变化时关闭菜单
+router.afterEach(() => {
+  closeMobileMenu()
+})
+
+// 生命周期管理
+onMounted(() => {
+  document.addEventListener('touchstart', handleTouchStart)
+  document.addEventListener('touchend', handleTouchEnd)
+  document.addEventListener('click', handleClickOutside)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('touchstart', handleTouchStart)
+  document.removeEventListener('touchend', handleTouchEnd)
+  document.removeEventListener('click', handleClickOutside)
+})
 
 // 导航菜单项
 const navItems = [
@@ -161,6 +263,43 @@ const handleLogout = async () => {
   opacity: 0;
 }
 
+/* 移动端菜单动画 */
+.slide-down-enter-active,
+.slide-down-leave-active {
+  transition: all 0.3s ease;
+  transform-origin: top;
+}
+
+.slide-down-enter-from,
+.slide-down-leave-to {
+  opacity: 0;
+  transform: scaleY(0);
+}
+
+/* 移动端菜单样式 */
+@media (max-width: 767px) {
+  .mobile-menu-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 40;
+  }
+}
+
+/* 触摸优化 */
+@media (hover: none) and (pointer: coarse) {
+  .btn:hover {
+    transform: none;
+  }
+  
+  .btn:active {
+    transform: scale(0.98);
+  }
+}
+
 /* 自定义滚动条 */
 ::-webkit-scrollbar {
   width: 6px;
@@ -178,5 +317,20 @@ const handleLogout = async () => {
 
 ::-webkit-scrollbar-thumb:hover {
   background: hsl(var(--foreground-secondary) / 0.5);
+}
+
+/* 移动端优化 */
+@media (max-width: 640px) {
+  .container {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+}
+
+/* 防止移动端菜单打开时页面滚动 */
+body.mobile-menu-open {
+  overflow: hidden;
+  position: fixed;
+  width: 100%;
 }
 </style>

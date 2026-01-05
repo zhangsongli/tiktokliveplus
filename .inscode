@@ -1,4 +1,4 @@
-run = "bash -c 'cd backend && pip install -r requirements.txt && python app.py & sleep 3 && cd .. && python -m http.server 8080'"
-is_html = false
-is_resident = true
+run = "mobile-test.html"
+is_html = true
+is_resident = false
 is_gui = false
