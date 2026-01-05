@@ -4,7 +4,9 @@
 """
 import logging
 import os
+import json
 from datetime import datetime
+import logging.handlers
 from models.database import db, SystemLog
 
 def setup_logger(app):
@@ -83,7 +85,7 @@ def log_action(user_id, module, action, message, level='info', details=None):
         
     # 同时记录到文件日志
     logger = logging.getLogger(module)
-    log_message = f'用户{user_id} - {action}: {description}'
+    log_message = f'用户{user_id} - {action}: {message}'
     
     if level == 'error':
         logger.error(log_message)
